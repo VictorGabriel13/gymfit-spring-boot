@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cadastro – Gym Fit</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --gf-bg: #0a0f0d; --gf-surface: #121a16; --gf-border: #22302a;
+      --gf-green: #2ee59d; --gf-green-dark: #1fbf82;
+      --bs-body-bg: var(--gf-bg);
+      --bs-body-font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    }
+    body { min-height: 100vh; background:
+      radial-gradient(ellipse 45% 55% at 85% 30%, rgba(46,229,157,.14), transparent 70%),
+      linear-gradient(100deg, #070b09 35%, #0f1a15 100%); }
+    .text-green { color: var(--gf-green) !important; }
+    .btn-green { background: var(--gf-green); border-color: var(--gf-green); color: #04140d; font-weight: 700; }
+    .btn-green:hover, .btn-green:focus { background: var(--gf-green-dark); border-color: var(--gf-green-dark); color: #04140d; }
+    :focus-visible { outline: 2px solid var(--gf-green); outline-offset: 2px; }
+    .brand { font-weight: 800; font-size: 1.35rem; color: #fff; text-decoration: none; }
+    .brand i, .brand span { color: var(--gf-green); }
+    .side h1 { font-weight: 900; line-height: 1.05; font-size: clamp(2rem, 4.5vw, 3.2rem); }
+    .side li { padding: .45rem 0; color: #c5d0cb; }
+    .side li i { color: var(--gf-green); margin-right: .6rem; }
+    .form-card { background: var(--gf-surface); border: 1px solid var(--gf-border); border-radius: 1rem; }
+    .form-control, .form-select { background: #0d1411; border-color: var(--gf-border); }
+    .form-control:focus, .form-select:focus { border-color: var(--gf-green); box-shadow: 0 0 0 .2rem rgba(46,229,157,.2); background: #0d1411; }
+    .form-check-input:checked { background-color: var(--gf-green); border-color: var(--gf-green); }
+    .plan-option { cursor: pointer; border: 1px solid var(--gf-border); border-radius: .7rem; padding: .75rem; height: 100%; transition: border-color .15s; background: #0d1411; }
+    .btn-check:checked + .plan-option { border-color: var(--gf-green); box-shadow: 0 0 0 1px var(--gf-green) inset; }
+    .btn-check:focus-visible + .plan-option { outline: 2px solid var(--gf-green); }
+    .strength { height: 6px; background: var(--gf-border); border-radius: 3px; overflow: hidden; }
+    .strength > div { height: 100%; width: 0; transition: width .2s, background .2s; }
+    .pw-toggle { border-color: var(--gf-border); }
+  </style>
+</head>
+<body>
+<div class="container py-4 py-lg-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <a class="brand" href="inicio.html"><i class="bi bi-lightning-charge-fill"></i> GYM <span>FIT</span></a>
+    <a href="inicio.html" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> Voltar ao site</a>
+  </div>
+
+  <div class="row g-5 align-items-center">
+    <!-- Lateral -->
+    <div class="col-lg-5 side d-none d-lg-block">
+      <h1>Comece hoje.<br>Os resultados vêm depois.</h1>
+      <p class="text-secondary mt-3">Crie sua conta em menos de um minuto e escolha o plano que combina com sua rotina.</p>
+      <ul class="list-unstyled mt-4">
+        <li><i class="bi bi-check-circle-fill"></i>Sem taxa de matrícula</li>
+        <li><i class="bi bi-check-circle-fill"></i>Avaliação física inicial gratuita</li>
+        <li><i class="bi bi-check-circle-fill"></i>Cancele quando quiser</li>
+      </ul>
+    </div>
+
+    <!-- Formulário -->
+    <div class="col-lg-7">
+      <div class="form-card p-4 p-md-5" id="cardForm">
+        <h2 class="h3 fw-bold mb-1">Criar conta</h2>
+        <p class="text-secondary mb-4">Já tem conta? <a href="login-novo.html" class="text-green">Entrar</a></p>
+
+        <form id="formCadastro" novalidate>
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="nome" class="form-label">Nome completo</label>
+              <input type="text" class="form-control" id="nome" autocomplete="name" required minlength="5">
+              <div class="invalid-feedback">Informe nome e sobrenome.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="email" class="form-label">E-mail</label>
+              <input type="email" class="form-control" id="email" autocomplete="email" required>
+              <div class="invalid-feedback">Informe um e-mail válido.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="telefone" class="form-label">Celular</label>
+              <input type="tel" class="form-control" id="telefone" placeholder="(84) 99999-9999" inputmode="numeric" autocomplete="tel" required>
+              <div class="invalid-feedback">Informe um celular com DDD.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="cpf" class="form-label">CPF</label>
+              <input type="text" class="form-control" id="cpf" placeholder="000.000.000-00" inputmode="numeric" required>
+              <div class="invalid-feedback" id="cpfErro">Informe um CPF válido.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="nascimento" class="form-label">Data de nascimento</label>
+              <input type="date" class="form-control" id="nascimento" required>
+              <div class="invalid-feedback" id="nascErro">Informe sua data de nascimento.</div>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label d-block">Plano</label>
+              <div class="row g-2" role="radiogroup" aria-label="Escolha do plano">
+                <div class="col-sm-4">
+                  <input type="radio" class="btn-check" name="plano" id="p1" value="Básico" autocomplete="off">
+                  <label class="plan-option d-block" for="p1"><strong>Básico</strong><div class="text-green fw-bold">R$ 79/mês</div><small class="text-secondary">Musculação, horário comercial</small></label>
+                </div>
+                <div class="col-sm-4">
+                  <input type="radio" class="btn-check" name="plano" id="p2" value="Plus" autocomplete="off" checked>
+                  <label class="plan-option d-block" for="p2"><strong>Plus</strong><div class="text-green fw-bold">R$ 119/mês</div><small class="text-secondary">Acesso livre e aulas coletivas</small></label>
+                </div>
+                <div class="col-sm-4">
+                  <input type="radio" class="btn-check" name="plano" id="p3" value="Premium" autocomplete="off">
+                  <label class="plan-option d-block" for="p3"><strong>Premium</strong><div class="text-green fw-bold">R$ 189/mês</div><small class="text-secondary">24h, personal e nutrição</small></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label for="objetivo" class="form-label">Objetivo principal</label>
+              <select class="form-select" id="objetivo" required>
+                <option value="" selected disabled>Selecione</option>
+                <option>Ganho de massa muscular</option>
+                <option>Emagrecimento</option>
+                <option>Condicionamento e saúde</option>
+                <option>Reabilitação</option>
+              </select>
+              <div class="invalid-feedback">Selecione um objetivo.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="senha" class="form-label">Senha</label>
+              <div class="input-group has-validation">
+                <input type="password" class="form-control" id="senha" autocomplete="new-password" required minlength="8">
+                <button class="btn btn-outline-secondary pw-toggle" type="button" data-toggle="#senha" aria-label="Mostrar senha"><i class="bi bi-eye"></i></button>
+                <div class="invalid-feedback">Use pelo menos 8 caracteres.</div>
+              </div>
+              <div class="strength mt-2"><div id="forca"></div></div>
+              <small class="text-secondary" id="forcaTxt">Use letras, números e símbolos.</small>
+            </div>
+            <div class="col-md-6">
+              <label for="senha2" class="form-label">Confirmar senha</label>
+              <div class="input-group has-validation">
+                <input type="password" class="form-control" id="senha2" autocomplete="new-password" required>
+                <button class="btn btn-outline-secondary pw-toggle" type="button" data-toggle="#senha2" aria-label="Mostrar senha"><i class="bi bi-eye"></i></button>
+                <div class="invalid-feedback">As senhas não conferem.</div>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="termos" required>
+                <label class="form-check-label" for="termos">Li e aceito os termos de uso e a política de privacidade.</label>
+                <div class="invalid-feedback">É necessário aceitar os termos para continuar.</div>
+              </div>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-green btn-lg w-100">Criar conta</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Sucesso -->
+      <div class="form-card p-4 p-md-5 text-center d-none" id="cardSucesso" role="status">
+        <i class="bi bi-check-circle-fill text-green" style="font-size:3.5rem"></i>
+        <h2 class="h3 fw-bold mt-3">Conta criada!</h2>
+        <p class="text-secondary mb-1">Bem-vindo à Gym Fit, <strong class="text-white" id="sNome"></strong>.</p>
+        <p class="text-secondary">Plano escolhido: <strong class="text-green" id="sPlano"></strong>. Enviamos a confirmação para <span id="sEmail"></span>.</p>
+        <a href="inicio.html" class="btn btn-green px-4">Ir para o site</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const $ = s => document.querySelector(s);
+  const f = $('#formCadastro');
+
+  // Máscaras
+  $('#cpf').addEventListener('input', e => {
+    let v = e.target.value.replace(/\D/g, '').slice(0, 11);
+    v = v.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+    e.target.value = v;
+  });
+  $('#telefone').addEventListener('input', e => {
+    let v = e.target.value.replace(/\D/g, '').slice(0, 11);
+    v = v.length > 10 ? v.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3')
+        : v.replace(/(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3').replace(/-$/, '');
+    e.target.value = v;
+  });
+
+  // Validação de CPF
+  function cpfValido(c) {
+    c = c.replace(/\D/g, '');
+    if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false;
+    for (let t = 9; t < 11; t++) {
+      let s = 0;
+      for (let i = 0; i < t; i++) s += c[i] * (t + 1 - i);
+      if (((s * 10) % 11) % 10 != c[t]) return false;
+    }
+    return true;
+  }
+
+  // Mostrar/ocultar senha
+  document.querySelectorAll('.pw-toggle').forEach(b => b.addEventListener('click', () => {
+    const inp = $(b.dataset.toggle);
+    const mostrar = inp.type === 'password';
+    inp.type = mostrar ? 'text' : 'password';
+    b.querySelector('i').className = mostrar ? 'bi bi-eye-slash' : 'bi bi-eye';
+    b.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+  }));
+
+  // Força da senha
+  $('#senha').addEventListener('input', e => {
+    const v = e.target.value;
+    let n = 0;
+    if (v.length >= 8) n++;
+    if (/[a-z]/.test(v) && /[A-Z]/.test(v)) n++;
+    if (/\d/.test(v)) n++;
+    if (/[^A-Za-z0-9]/.test(v)) n++;
+    const niveis = [['0%', '#22302a', 'Use letras, números e símbolos.'], ['25%', '#e5484d', 'Senha fraca'], ['50%', '#f5a524', 'Senha razoável'], ['75%', '#9be22e', 'Senha boa'], ['100%', '#2ee59d', 'Senha forte']];
+    const [w, c, t] = v ? niveis[Math.max(n, 1)] : niveis[0];
+    $('#forca').style.width = w; $('#forca').style.background = c; $('#forcaTxt').textContent = t;
+    checarSenhas();
+  });
+
+  function checarSenhas() {
+    const s2 = $('#senha2');
+    s2.setCustomValidity(s2.value && s2.value !== $('#senha').value ? 'diferente' : '');
+  }
+  $('#senha2').addEventListener('input', checarSenhas);
+
+  // Nascimento: precisa ter 16+ anos
+  function checarNascimento() {
+    const el = $('#nascimento');
+    if (!el.value) { el.setCustomValidity(''); return; }
+    const nasc = new Date(el.value), hoje = new Date();
+    let idade = hoje.getFullYear() - nasc.getFullYear();
+    if (hoje < new Date(hoje.getFullYear(), nasc.getMonth(), nasc.getDate())) idade--;
+    if (idade < 16 || idade > 100) {
+      $('#nascErro').textContent = idade < 16 ? 'É necessário ter pelo menos 16 anos.' : 'Informe uma data válida.';
+      el.setCustomValidity('invalida');
+    } else el.setCustomValidity('');
+  }
+  $('#nascimento').max = new Date().toISOString().split('T')[0];
+  $('#nascimento').addEventListener('change', checarNascimento);
+
+  // Telefone e CPF
+  function checarCampos() {
+    $('#cpf').setCustomValidity(cpfValido($('#cpf').value) ? '' : 'cpf');
+    $('#telefone').setCustomValidity($('#telefone').value.replace(/\D/g, '').length >= 10 ? '' : 'tel');
+    checarSenhas(); checarNascimento();
+  }
+
+  // Envio
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    checarCampos();
+    f.classList.add('was-validated');
+    if (!f.checkValidity()) {
+      f.querySelector(':invalid')?.focus();
+      return;
+    }
+    $('#sNome').textContent = $('#nome').value.trim().split(' ')[0];
+    $('#sPlano').textContent = f.plano.value;
+    $('#sEmail').textContent = $('#email').value;
+    $('#cardForm').classList.add('d-none');
+    $('#cardSucesso').classList.remove('d-none');
+    $('#cardSucesso').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+</script>
+</body>
+</html>

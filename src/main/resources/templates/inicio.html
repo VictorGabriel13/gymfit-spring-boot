@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gym Fit – Disciplina hoje, resultados amanhã</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --gf-bg: #0a0f0d;
+      --gf-surface: #121a16;
+      --gf-border: #22302a;
+      --gf-green: #2ee59d;
+      --gf-green-dark: #1fbf82;
+      --bs-body-bg: var(--gf-bg);
+      --bs-body-font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    }
+    html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+    body { background: var(--gf-bg); }
+    .text-green { color: var(--gf-green) !important; }
+    .btn-green { background: var(--gf-green); border-color: var(--gf-green); color: #04140d; font-weight: 700; }
+    .btn-green:hover, .btn-green:focus { background: var(--gf-green-dark); border-color: var(--gf-green-dark); color: #04140d; }
+    .btn-outline-light-gf { border: 1px solid #5b6b64; color: #fff; }
+    .btn-outline-light-gf:hover { border-color: var(--gf-green); color: var(--gf-green); }
+    :focus-visible { outline: 2px solid var(--gf-green); outline-offset: 2px; }
+
+    /* Navbar */
+    .navbar { background: rgba(10,15,13,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--gf-border); }
+    .navbar-brand { font-weight: 800; letter-spacing: .5px; font-size: 1.35rem; }
+    .navbar-brand i { color: var(--gf-green); }
+    .navbar-brand span { color: var(--gf-green); }
+    .nav-link { color: #c5d0cb; font-size: .92rem; }
+    .nav-link:hover, .nav-link.active { color: var(--gf-green); }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh; padding-top: 96px; display: flex; align-items: center; position: relative; overflow: hidden;
+      background:
+        radial-gradient(ellipse 45% 60% at 78% 45%, rgba(46,229,157,.18), transparent 70%),
+        radial-gradient(ellipse 30% 40% at 85% 80%, rgba(255,255,255,.06), transparent 70%),
+        linear-gradient(100deg, #070b09 35%, #0f1a15 100%);
+    }
+    .hero::after { /* silhueta atleta */
+      content: ""; position: absolute; right: 4%; bottom: 0; width: min(42vw, 520px); height: 88%;
+      background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 520'><path fill='%23050806' d='M200 20c-28 0-46 22-46 52 0 20 8 36 20 46-10 10-40 18-68 32-34 16-60 44-72 90l-14 80c-4 28 14 52 38 56l22 4 10 140h220l10-140 22-4c24-4 42-28 38-56l-14-80c-12-46-38-74-72-90-28-14-58-22-68-32 12-10 20-26 20-46 0-30-18-52-46-52z'/></svg>") no-repeat bottom right / contain;
+      opacity: .95; pointer-events: none;
+    }
+    .hero h1 { font-weight: 900; line-height: 1.02; font-size: clamp(2.4rem, 6vw, 4.4rem); letter-spacing: -.5px; }
+    .hero p.lead { color: #b7c4be; max-width: 440px; font-size: 1.05rem; }
+    .hero .container { position: relative; z-index: 2; }
+
+    /* Destaques */
+    .feature { background: transparent; border: 0; padding: 1rem 0; }
+    .feature i { font-size: 1.7rem; color: var(--gf-green); }
+    .feature h6 { font-weight: 700; margin: .5rem 0 .15rem; }
+    .feature p { color: #93a39c; font-size: .85rem; margin: 0; }
+    .features-wrap { background: var(--gf-surface); border-top: 1px solid var(--gf-border); border-bottom: 1px solid var(--gf-border); }
+    a.feature-link { text-decoration: none; color: inherit; display: block; }
+    a.feature-link:hover h6 { color: var(--gf-green); }
+
+    /* Seções */
+    section.page-section { padding: 5rem 0; }
+    .section-title { font-weight: 800; font-size: clamp(1.6rem, 3.5vw, 2.3rem); }
+    .section-sub { color: #93a39c; max-width: 560px; }
+    .card-gf { background: var(--gf-surface); border: 1px solid var(--gf-border); border-radius: .9rem; height: 100%; transition: border-color .2s; }
+    .card-gf:hover { border-color: var(--gf-green); }
+    .plan-price { font-size: 2.2rem; font-weight: 800; }
+    .plan-price small { font-size: .9rem; color: #93a39c; font-weight: 400; }
+    .plan-featured { border-color: var(--gf-green); box-shadow: 0 0 0 1px var(--gf-green) inset; }
+    .plan-list li { padding: .3rem 0; color: #c5d0cb; }
+    .plan-list i { color: var(--gf-green); margin-right: .5rem; }
+    .avatar { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--gf-green), #0f6b49); display: grid; place-items: center; font-weight: 800; font-size: 1.4rem; color: #04140d; }
+    .product-icon { font-size: 2.6rem; color: var(--gf-green); }
+    .cart-badge { font-size: .65rem; }
+    .form-control, .form-select { background: #0d1411; border-color: var(--gf-border); }
+    .form-control:focus, .form-select:focus { border-color: var(--gf-green); box-shadow: 0 0 0 .2rem rgba(46,229,157,.2); background: #0d1411; }
+    .modal-content { background: var(--gf-surface); border: 1px solid var(--gf-border); }
+    footer { border-top: 1px solid var(--gf-border); color: #7d8d86; }
+    .filter-btn.active { background: var(--gf-green); color: #04140d; border-color: var(--gf-green); }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg fixed-top">
+  <div class="container">
+    <a class="navbar-brand" href="#inicio"><i class="bi bi-lightning-charge-fill"></i> GYM <span>FIT</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Abrir menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="#inicio">Início</a></li>
+        <li class="nav-item"><a class="nav-link" href="#planos">Planos</a></li>
+        <li class="nav-item"><a class="nav-link" href="#produtos">Produtos</a></li>
+        <li class="nav-item"><a class="nav-link" href="#personais">Personais</a></li>
+        <li class="nav-item"><a class="nav-link" href="#sobre">Sobre</a></li>
+      </ul>
+      <div class="d-flex gap-2 align-items-center">
+        <a class="btn btn-outline-light-gf btn-sm px-3" href="login-novo.html" id="btnEntrar">Entrar</a>
+        <a class="btn btn-green btn-sm px-3" href="cadastro-novo.html" id="btnCadastrar">Cadastrar</a>
+        <button class="btn btn-outline-light-gf btn-sm position-relative" data-bs-toggle="modal" data-bs-target="#modalCarrinho" aria-label="Carrinho">
+          <i class="bi bi-bag"></i>
+          <span id="cartCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success cart-badge d-none">0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header id="inicio" class="hero">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-7">
+        <h1>DISCIPLINA<br>HOJE, <span class="text-green">RESULTADOS</span><br>AMANHÃ</h1>
+        <p class="lead mt-4">Treine com os melhores, alcance seus objetivos e faça parte da nossa comunidade.</p>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <a href="#planos" class="btn btn-green btn-lg px-4">Ver Planos</a>
+          <a href="#sobre" class="btn btn-outline-light-gf btn-lg px-4">Conheça a Academia</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- DESTAQUES -->
+<div class="features-wrap">
+  <div class="container py-3">
+    <div class="row text-start g-3">
+      <div class="col-6 col-md-3"><a class="feature-link" href="#planos"><div class="feature"><i class="bi bi-card-checklist"></i><h6>Planos</h6><p>Escolha o plano ideal para você</p></div></a></div>
+      <div class="col-6 col-md-3"><a class="feature-link" href="#produtos"><div class="feature"><i class="bi bi-box-seam"></i><h6>Produtos</h6><p>Suplementos, roupas e acessórios</p></div></a></div>
+      <div class="col-6 col-md-3"><a class="feature-link" href="#personais"><div class="feature"><i class="bi bi-heart"></i><h6>Personais</h6><p>Profissionais qualificados</p></div></a></div>
+      <div class="col-6 col-md-3"><a class="feature-link" href="#treinos"><div class="feature"><i class="bi bi-activity"></i><h6>Treinos</h6><p>Programas personalizados</p></div></a></div>
+    </div>
+  </div>
+</div>
+
+<!-- PLANOS -->
+<section id="planos" class="page-section">
+  <div class="container">
+    <h2 class="section-title">Escolha seu plano</h2>
+    <p class="section-sub mb-5">Sem taxa de matrícula e com opção de cancelar quando quiser.</p>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card-gf p-4 d-flex flex-column">
+          <h5>Básico</h5>
+          <div class="plan-price my-3">R$ 79<small>/mês</small></div>
+          <ul class="list-unstyled plan-list flex-grow-1">
+            <li><i class="bi bi-check-lg"></i>Acesso à musculação</li>
+            <li><i class="bi bi-check-lg"></i>Horário comercial</li>
+            <li><i class="bi bi-check-lg"></i>Avaliação física inicial</li>
+          </ul>
+          <button class="btn btn-outline-light-gf w-100 mt-3 btn-plano" data-plano="Básico" data-preco="R$ 79/mês">Assinar Básico</button>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card-gf plan-featured p-4 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-center"><h5 class="mb-0">Plus</h5><span class="badge bg-success text-dark">Mais escolhido</span></div>
+          <div class="plan-price my-3">R$ 119<small>/mês</small></div>
+          <ul class="list-unstyled plan-list flex-grow-1">
+            <li><i class="bi bi-check-lg"></i>Acesso livre 6h–23h</li>
+            <li><i class="bi bi-check-lg"></i>Aulas coletivas</li>
+            <li><i class="bi bi-check-lg"></i>Treino montado por instrutor</li>
+          </ul>
+          <button class="btn btn-green w-100 mt-3 btn-plano" data-plano="Plus" data-preco="R$ 119/mês">Assinar Plus</button>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card-gf p-4 d-flex flex-column">
+          <h5>Premium</h5>
+          <div class="plan-price my-3">R$ 189<small>/mês</small></div>
+          <ul class="list-unstyled plan-list flex-grow-1">
+            <li><i class="bi bi-check-lg"></i>Acesso 24h em todas as unidades</li>
+            <li><i class="bi bi-check-lg"></i>2 sessões mensais com personal</li>
+            <li><i class="bi bi-check-lg"></i>Acompanhamento nutricional</li>
+          </ul>
+          <button class="btn btn-outline-light-gf w-100 mt-3 btn-plano" data-plano="Premium" data-preco="R$ 189/mês">Assinar Premium</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUTOS -->
+<section id="produtos" class="page-section" style="background: var(--gf-surface)">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <h2 class="section-title">Produtos</h2>
+        <p class="section-sub mb-0">Suplementos, roupas e acessórios para o seu treino.</p>
+      </div>
+      <div class="btn-group" role="group" aria-label="Filtrar produtos">
+        <button class="btn btn-outline-light-gf btn-sm filter-btn active" data-filter="todos">Todos</button>
+        <button class="btn btn-outline-light-gf btn-sm filter-btn" data-filter="suplementos">Suplementos</button>
+        <button class="btn btn-outline-light-gf btn-sm filter-btn" data-filter="roupas">Roupas</button>
+        <button class="btn btn-outline-light-gf btn-sm filter-btn" data-filter="acessorios">Acessórios</button>
+      </div>
+    </div>
+    <div class="row g-4" id="listaProdutos"></div>
+  </div>
+</section>
+
+<!-- PERSONAIS -->
+<section id="personais" class="page-section">
+  <div class="container">
+    <h2 class="section-title">Personais</h2>
+    <p class="section-sub mb-5">Profissionais qualificados para acompanhar sua evolução.</p>
+    <div class="row g-4">
+      <div class="col-md-4"><div class="card-gf p-4 text-center">
+        <div class="avatar mx-auto mb-3">RM</div><h5 class="mb-1">Rafael Moura</h5>
+        <p class="text-green small mb-2">Hipertrofia e força</p>
+        <p class="text-secondary small">CREF ativo · 8 anos de experiência</p>
+        <button class="btn btn-outline-light-gf btn-sm btn-agendar" data-nome="Rafael Moura">Agendar aula</button>
+      </div></div>
+      <div class="col-md-4"><div class="card-gf p-4 text-center">
+        <div class="avatar mx-auto mb-3">CL</div><h5 class="mb-1">Camila Lopes</h5>
+        <p class="text-green small mb-2">Emagrecimento e funcional</p>
+        <p class="text-secondary small">CREF ativo · 6 anos de experiência</p>
+        <button class="btn btn-outline-light-gf btn-sm btn-agendar" data-nome="Camila Lopes">Agendar aula</button>
+      </div></div>
+      <div class="col-md-4"><div class="card-gf p-4 text-center">
+        <div class="avatar mx-auto mb-3">TS</div><h5 class="mb-1">Thiago Souza</h5>
+        <p class="text-green small mb-2">Reabilitação e mobilidade</p>
+        <p class="text-secondary small">CREF ativo · 10 anos de experiência</p>
+        <button class="btn btn-outline-light-gf btn-sm btn-agendar" data-nome="Thiago Souza">Agendar aula</button>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TREINOS -->
+<section id="treinos" class="page-section" style="background: var(--gf-surface)">
+  <div class="container">
+    <h2 class="section-title">Treinos</h2>
+    <p class="section-sub mb-4">Programas personalizados para cada objetivo.</p>
+    <div class="accordion" id="accTreinos">
+      <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#t1">Ganho de massa muscular</button></h2>
+        <div id="t1" class="accordion-collapse collapse show" data-bs-parent="#accTreinos"><div class="accordion-body text-secondary">Divisão ABC, 5 a 6 séries por grupo muscular, foco em cargas progressivas. Indicado para quem treina 4 a 5 vezes por semana.</div></div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#t2">Emagrecimento</button></h2>
+        <div id="t2" class="accordion-collapse collapse" data-bs-parent="#accTreinos"><div class="accordion-body text-secondary">Circuitos de alta intensidade combinados com musculação e cardio moderado. Indicado para 3 a 5 vezes por semana.</div></div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#t3">Condicionamento e saúde</button></h2>
+        <div id="t3" class="accordion-collapse collapse" data-bs-parent="#accTreinos"><div class="accordion-body text-secondary">Treino full body, mobilidade e exercícios funcionais. Ideal para iniciantes e para quem quer manter a rotina ativa.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOBRE -->
+<section id="sobre" class="page-section">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6">
+        <h2 class="section-title">Sobre a Gym Fit</h2>
+        <p class="text-secondary">Somos uma academia feita para quem leva o treino a sério, sem perder o clima de comunidade. Equipamentos modernos, profissionais qualificados e planos que cabem na sua rotina.</p>
+        <div class="row text-center g-3 mt-2">
+          <div class="col-4"><div class="h2 text-green mb-0">+5 mil</div><small class="text-secondary">alunos ativos</small></div>
+          <div class="col-4"><div class="h2 text-green mb-0">30</div><small class="text-secondary">personais</small></div>
+          <div class="col-4"><div class="h2 text-green mb-0">12</div><small class="text-secondary">unidades</small></div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card-gf p-4">
+          <h5 class="mb-3">Agende uma visita grátis</h5>
+          <form id="formVisita" novalidate>
+            <div class="mb-3"><label class="form-label" for="vNome">Nome</label><input type="text" class="form-control" id="vNome" required><div class="invalid-feedback">Informe seu nome.</div></div>
+            <div class="mb-3"><label class="form-label" for="vEmail">E-mail</label><input type="email" class="form-control" id="vEmail" required><div class="invalid-feedback">Informe um e-mail válido.</div></div>
+            <div class="mb-3"><label class="form-label" for="vData">Data da visita</label><input type="date" class="form-control" id="vData" required><div class="invalid-feedback">Escolha uma data.</div></div>
+            <button class="btn btn-green w-100" type="submit">Agendar visita</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="py-4">
+  <div class="container d-flex flex-wrap justify-content-between gap-2 small">
+    <span>© <span id="ano"></span> Gym Fit. Todos os direitos reservados.</span>
+    <span><i class="bi bi-instagram me-3"></i><i class="bi bi-whatsapp me-3"></i><i class="bi bi-youtube"></i></span>
+  </div>
+</footer>
+
+<!-- MODAL PLANO -->
+<div class="modal fade" id="modalPlano" tabindex="-1" aria-labelledby="tPlano" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header border-0"><h5 class="modal-title" id="tPlano">Confirmar plano</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+    <div class="modal-body">
+      <p>Você escolheu o plano <strong class="text-green" id="planoNome"></strong> por <strong id="planoPreco"></strong>.</p>
+      <form id="formPlano" novalidate>
+        <div class="mb-3"><label class="form-label" for="pNome">Nome</label><input type="text" class="form-control" id="pNome" required><div class="invalid-feedback">Informe seu nome.</div></div>
+        <div class="mb-3"><label class="form-label" for="pPagamento">Forma de pagamento</label>
+          <select class="form-select" id="pPagamento"><option>Cartão de crédito</option><option>Pix</option><option>Boleto</option></select></div>
+        <button class="btn btn-green w-100" type="submit">Confirmar assinatura</button>
+      </form>
+    </div>
+  </div></div>
+</div>
+
+<!-- MODAL CARRINHO -->
+<div class="modal fade" id="modalCarrinho" tabindex="-1" aria-labelledby="tCarr" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header border-0"><h5 class="modal-title" id="tCarr">Carrinho</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+    <div class="modal-body" id="carrinhoCorpo"></div>
+    <div class="modal-footer border-0 justify-content-between">
+      <strong>Total: <span id="carrinhoTotal">R$ 0,00</span></strong>
+      <div><button class="btn btn-outline-light-gf btn-sm" id="limparCarrinho">Limpar</button>
+      <button class="btn btn-green btn-sm" id="finalizarCompra">Finalizar compra</button></div>
+    </div>
+  </div></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="toast" class="toast align-items-center text-bg-success border-0" role="status" aria-live="polite" aria-atomic="true">
+    <div class="d-flex"><div class="toast-body fw-semibold" id="toastMsg"></div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Fechar"></button></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const toast = msg => { $('#toastMsg').textContent = msg; bootstrap.Toast.getOrCreateInstance($('#toast'), { delay: 3000 }).show(); };
+  const closeModal = id => bootstrap.Modal.getInstance($(id))?.hide();
+  $('#ano').textContent = new Date().getFullYear();
+
+  // Validação genérica
+  function validar(form) {
+    form.classList.add('was-validated');
+    return form.checkValidity();
+  }
+
+  // Planos
+  $$('.btn-plano').forEach(b => b.addEventListener('click', () => {
+    $('#planoNome').textContent = b.dataset.plano;
+    $('#planoPreco').textContent = b.dataset.preco;
+    bootstrap.Modal.getOrCreateInstance($('#modalPlano')).show();
+  }));
+  $('#formPlano').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!validar(e.target)) return;
+    closeModal('#modalPlano');
+    toast('Plano ' + $('#planoNome').textContent + ' contratado! Bem-vindo à Gym Fit.');
+    e.target.reset(); e.target.classList.remove('was-validated');
+  });
+
+  // Produtos
+  const produtos = [
+    { id: 1, nome: 'Whey Protein 900g', cat: 'suplementos', preco: 129.90, icone: 'bi-cup-straw' },
+    { id: 2, nome: 'Creatina 300g', cat: 'suplementos', preco: 89.90, icone: 'bi-capsule' },
+    { id: 3, nome: 'Pré-treino 300g', cat: 'suplementos', preco: 99.90, icone: 'bi-lightning-charge' },
+    { id: 4, nome: 'Camiseta Dry Fit', cat: 'roupas', preco: 59.90, icone: 'bi-person-standing' },
+    { id: 5, nome: 'Shorts de Treino', cat: 'roupas', preco: 69.90, icone: 'bi-person-standing' },
+    { id: 6, nome: 'Garrafa 1L', cat: 'acessorios', preco: 39.90, icone: 'bi-droplet' },
+    { id: 7, nome: 'Luvas de Treino', cat: 'acessorios', preco: 49.90, icone: 'bi-hand-index-thumb' },
+    { id: 8, nome: 'Faixa Elástica', cat: 'acessorios', preco: 29.90, icone: 'bi-arrows-expand' }
+  ];
+  const carrinho = {};
+  function renderProdutos(filtro = 'todos') {
+    $('#listaProdutos').innerHTML = produtos
+      .filter(p => filtro === 'todos' || p.cat === filtro)
+      .map(p => `
+        <div class="col-6 col-md-3">
+          <div class="card-gf p-3 text-center d-flex flex-column">
+            <i class="bi ${p.icone} product-icon my-3"></i>
+            <h6 class="mb-1">${p.nome}</h6>
+            <div class="fw-bold mb-3">${brl(p.preco)}</div>
+            <button class="btn btn-green btn-sm mt-auto" data-add="${p.id}">Adicionar</button>
+          </div>
+        </div>`).join('');
+  }
+  renderProdutos();
+  $$('.filter-btn').forEach(b => b.addEventListener('click', () => {
+    $$('.filter-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); renderProdutos(b.dataset.filter);
+  }));
+  $('#listaProdutos').addEventListener('click', e => {
+    const id = e.target.closest('[data-add]')?.dataset.add;
+    if (!id) return;
+    carrinho[id] = (carrinho[id] || 0) + 1;
+    atualizarCarrinho();
+    toast(produtos.find(p => p.id == id).nome + ' adicionado ao carrinho');
+  });
+  function atualizarCarrinho() {
+    const itens = Object.entries(carrinho).filter(([, q]) => q > 0);
+    const qtd = itens.reduce((s, [, q]) => s + q, 0);
+    const badge = $('#cartCount');
+    badge.textContent = qtd; badge.classList.toggle('d-none', qtd === 0);
+    let total = 0;
+    $('#carrinhoCorpo').innerHTML = itens.length ? itens.map(([id, q]) => {
+      const p = produtos.find(x => x.id == id); total += p.preco * q;
+      return `<div class="d-flex justify-content-between align-items-center border-bottom border-secondary-subtle py-2">
+        <div><div>${p.nome}</div><small class="text-secondary">${brl(p.preco)}</small></div>
+        <div class="btn-group btn-group-sm">
+          <button class="btn btn-outline-light-gf" data-menos="${id}" aria-label="Diminuir">−</button>
+          <span class="btn btn-outline-light-gf disabled">${q}</span>
+          <button class="btn btn-outline-light-gf" data-mais="${id}" aria-label="Aumentar">+</button>
+        </div></div>`;
+    }).join('') : '<p class="text-secondary text-center my-4">Seu carrinho está vazio. Adicione produtos para continuar.</p>';
+    $('#carrinhoTotal').textContent = brl(total);
+  }
+  $('#carrinhoCorpo').addEventListener('click', e => {
+    const mais = e.target.closest('[data-mais]')?.dataset.mais;
+    const menos = e.target.closest('[data-menos]')?.dataset.menos;
+    if (mais) carrinho[mais]++;
+    if (menos) carrinho[menos] = Math.max(0, carrinho[menos] - 1);
+    atualizarCarrinho();
+  });
+  $('#limparCarrinho').addEventListener('click', () => { Object.keys(carrinho).forEach(k => delete carrinho[k]); atualizarCarrinho(); });
+  $('#finalizarCompra').addEventListener('click', () => {
+    if (!Object.values(carrinho).some(q => q > 0)) return toast('Adicione produtos ao carrinho antes de finalizar.');
+    Object.keys(carrinho).forEach(k => delete carrinho[k]); atualizarCarrinho();
+    closeModal('#modalCarrinho'); toast('Compra finalizada! Retire na recepção.');
+  });
+  atualizarCarrinho();
+
+  // Personais
+  $$('.btn-agendar').forEach(b => b.addEventListener('click', () => {
+    toast('Pedido de aula com ' + b.dataset.nome + ' enviado!');
+    b.textContent = 'Solicitado'; b.disabled = true;
+  }));
+
+  // Visita
+  $('#vData').min = new Date().toISOString().split('T')[0];
+  $('#formVisita').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!validar(e.target)) return;
+    toast('Visita agendada! Enviaremos a confirmação por e-mail.');
+    e.target.reset(); e.target.classList.remove('was-validated');
+  });
+
+  // Link ativo no menu conforme rolagem
+  const links = $$('.nav-link');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + en.target.id));
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  $$('header[id], section[id]').forEach(s => obs.observe(s));
+
+  // Fecha o menu mobile ao clicar em um link
+  $$('#menu .nav-link').forEach(l => l.addEventListener('click', () => bootstrap.Collapse.getInstance($('#menu'))?.hide()));
+
+  // Entrar / Cadastrar: sempre navegam para as páginas próprias
+  $$('#btnEntrar, #btnCadastrar').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    window.location.href = a.getAttribute('href');
+  }));
+
+  // Ao voltar pelo botão "voltar" do navegador, recarrega a página em vez de
+  // restaurar uma versão antiga em cache (evita telas/modais "presos")
+  window.addEventListener('pageshow', e => { if (e.persisted) window.location.reload(); });
+</script>
+</body>
+</html>
