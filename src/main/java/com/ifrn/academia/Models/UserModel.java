@@ -1,16 +1,22 @@
 package com.ifrn.academia.Models;
 
+import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
-
+@Entity
 public class UserModel {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     private String name;
     private LocalDate dateOfBirth;
     private String cpf;
@@ -18,6 +24,8 @@ public class UserModel {
     private String telephone;
     private String password;
 
+    @OneToMany(mappedBy = "user")
+    private List<SubscriptionModel> subscriptions = new ArrayList<>();
 
     public Long getId() {
         return id;
@@ -73,5 +81,13 @@ public class UserModel {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public List<SubscriptionModel> getSubscriptions() {
+        return subscriptions;
+    }
+
+    public void setSubscriptions(List<SubscriptionModel> subscriptions) {
+        this.subscriptions = subscriptions;
     }
 }

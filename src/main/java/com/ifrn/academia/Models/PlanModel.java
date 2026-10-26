@@ -16,6 +16,7 @@ public class PlanModel {
     private Double price;
     private Duration planduration;
     private String description;
+    private Boolean active;
 
     public Long getId() {
         return id;
