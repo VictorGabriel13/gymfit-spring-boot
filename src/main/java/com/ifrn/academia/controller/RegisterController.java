@@ -28,7 +28,7 @@ public class RegisterController {
     public String save(UserModel newUser, Model model) {
         try {
             userService.cadastrar(newUser);
-            return "redirect:/login";
+            return "redirect:/home";
 
         } catch (IllegalArgumentException e) {
             model.addAttribute("erro", e.getMessage());

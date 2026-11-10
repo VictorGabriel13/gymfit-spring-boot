@@ -1,10 +1,166 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Entrar – Gym Fit</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+          --gf-bg: #0a0f0d; --gf-surface: #121a16; --gf-border: #22302a;
+          --gf-green: #2ee59d; --gf-green-dark: #1fbf82;
+          --bs-body-bg: var(--gf-bg);
+          --bs-body-font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+        }
+        body { min-height: 100vh; background:
+          radial-gradient(ellipse 45% 55% at 20% 70%, rgba(46,229,157,.14), transparent 70%),
+          linear-gradient(260deg, #070b09 35%, #0f1a15 100%); }
+        .text-green { color: var(--gf-green) !important; }
+        .btn-green { background: var(--gf-green); border-color: var(--gf-green); color: #04140d; font-weight: 700; }
+        .btn-green:hover, .btn-green:focus { background: var(--gf-green-dark); border-color: var(--gf-green-dark); color: #04140d; }
+        :focus-visible { outline: 2px solid var(--gf-green); outline-offset: 2px; }
+        .brand { font-weight: 800; font-size: 1.35rem; color: #fff; text-decoration: none; }
+        .brand i, .brand span { color: var(--gf-green); }
+        .side h1 { font-weight: 900; line-height: 1.05; font-size: clamp(2rem, 4.5vw, 3.2rem); }
+        .form-card { background: var(--gf-surface); border: 1px solid var(--gf-border); border-radius: 1rem; }
+        .form-control { background: #0d1411; border-color: var(--gf-border); }
+        .form-control:focus { border-color: var(--gf-green); box-shadow: 0 0 0 .2rem rgba(46,229,157,.2); background: #0d1411; }
+        .form-check-input:checked { background-color: var(--gf-green); border-color: var(--gf-green); }
+        .pw-toggle { border-color: var(--gf-border); }
+        .modal-content { background: var(--gf-surface); border: 1px solid var(--gf-border); }
+        .divider { display: flex; align-items: center; gap: .75rem; color: #7d8d86; font-size: .85rem; }
+        .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--gf-border); }
+    </style>
 </head>
 <body>
+<div class="container py-4 py-lg-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a class="brand" href="/home"><i class="bi bi-lightning-charge-fill"></i> GYM <span>FIT</span></a>
+        <a href="/home" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> Voltar ao site</a>
+    </div>
 
+    <div class="row g-5 align-items-center justify-content-center" style="min-height:70vh">
+        <div class="col-lg-5 side d-none d-lg-block">
+            <h1>Que bom ter<br>você de volta.</h1>
+            <p class="text-secondary mt-3">Entre para ver seu plano, seus treinos e agendar aulas com seu personal.</p>
+        </div>
+
+        <div class="col-md-8 col-lg-5">
+            <div class="form-card p-4 p-md-5">
+                <h2 class="h3 fw-bold mb-1">Entrar</h2>
+                <p class="text-secondary mb-4">Acesse sua conta Gym Fit.</p>
+
+                <div class="alert alert-danger d-none py-2" id="erroLogin" role="alert"></div>
+
+                <form id="formLogin" novalidate>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">E-mail</label>
+                        <input type="email" class="form-control" id="email" autocomplete="username" required>
+                        <div class="invalid-feedback">Informe um e-mail válido.</div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <label for="senha" class="form-label">Senha</label>
+                            <a href="#" class="small text-green" data-bs-toggle="modal" data-bs-target="#modalSenha">Esqueci minha senha</a>
+                        </div>
+                        <div class="input-group has-validation">
+                            <input type="password" class="form-control" id="senha" autocomplete="current-password" required minlength="6">
+                            <button class="btn btn-outline-secondary pw-toggle" type="button" id="verSenha" aria-label="Mostrar senha"><i class="bi bi-eye"></i></button>
+                            <div class="invalid-feedback">A senha deve ter pelo menos 6 caracteres.</div>
+                        </div>
+                    </div>
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="lembrar">
+                        <label class="form-check-label" for="lembrar">Manter conectado</label>
+                    </div>
+                    <button type="submit" class="btn btn-green btn-lg w-100" id="btnEntrar">Entrar</button>
+                </form>
+
+                <div class="divider my-4">ou</div>
+                <p class="text-center text-secondary mb-0">Ainda não tem conta? <a href="/api/user/register" class="text-green">Cadastre-se</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL ESQUECI A SENHA -->
+<div class="modal fade" id="modalSenha" tabindex="-1" aria-labelledby="tSenha" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+        <div class="modal-header border-0"><h5 class="modal-title" id="tSenha">Recuperar senha</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+        <div class="modal-body">
+            <div id="recForm">
+                <p class="text-secondary">Informe o e-mail da sua conta e enviaremos um link para criar uma nova senha.</p>
+                <form id="formRec" novalidate>
+                    <div class="mb-3">
+                        <label for="recEmail" class="form-label">E-mail</label>
+                        <input type="email" class="form-control" id="recEmail" required>
+                        <div class="invalid-feedback">Informe um e-mail válido.</div>
+                    </div>
+                    <button class="btn btn-green w-100" type="submit">Enviar link</button>
+                </form>
+            </div>
+            <div id="recOk" class="text-center d-none py-3" role="status">
+                <i class="bi bi-envelope-check text-green" style="font-size:2.5rem"></i>
+                <p class="mt-3 mb-0">Se existir uma conta com <strong id="recEmailOk"></strong>, você receberá o link em instantes.</p>
+            </div>
+        </div>
+    </div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const $ = s => document.querySelector(s);
+    const f = $('#formLogin');
+
+    // Lembrar e-mail
+    try {
+      const salvo = localStorage.getItem('gymfit_email');
+      if (salvo) { $('#email').value = salvo; $('#lembrar').checked = true; }
+    } catch (e) {}
+
+    // Mostrar/ocultar senha
+    $('#verSenha').addEventListener('click', () => {
+      const inp = $('#senha'), mostrar = inp.type === 'password';
+      inp.type = mostrar ? 'text' : 'password';
+      $('#verSenha i').className = mostrar ? 'bi bi-eye-slash' : 'bi bi-eye';
+      $('#verSenha').setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+    });
+
+    // Login (simulado)
+    f.addEventListener('submit', e => {
+      e.preventDefault();
+      $('#erroLogin').classList.add('d-none');
+      f.classList.add('was-validated');
+      if (!f.checkValidity()) { f.querySelector(':invalid')?.focus(); return; }
+
+      const btn = $('#btnEntrar');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Entrando...';
+
+      setTimeout(() => {
+        try {
+          if ($('#lembrar').checked) localStorage.setItem('gymfit_email', $('#email').value);
+          else localStorage.removeItem('gymfit_email');
+        } catch (e) {}
+        btn.innerHTML = '<i class="bi bi-check-lg me-2"></i>Pronto!';
+        setTimeout(() => { window.location.href = '/home'; }, 600);
+      }, 900);
+    });
+
+    // Recuperar senha (simulado)
+    $('#formRec').addEventListener('submit', e => {
+      e.preventDefault();
+      e.target.classList.add('was-validated');
+      if (!e.target.checkValidity()) return;
+      $('#recEmailOk').textContent = $('#recEmail').value;
+      $('#recForm').classList.add('d-none');
+      $('#recOk').classList.remove('d-none');
+    });
+    $('#modalSenha').addEventListener('hidden.bs.modal', () => {
+      $('#recForm').classList.remove('d-none'); $('#recOk').classList.add('d-none');
+      $('#formRec').reset(); $('#formRec').classList.remove('was-validated');
+    });
+</script>
 </body>
 </html>
