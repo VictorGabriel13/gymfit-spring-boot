@@ -86,6 +86,12 @@
 <nav class="navbar navbar-expand-lg fixed-top">
     <div class="container">
         <a class="navbar-brand" href="#inicio"><i class="bi bi-lightning-charge-fill"></i> GYM <span>FIT</span></a>
+
+        <!-- Perfil ao lado da logo (somente PC) -->
+        <a class="nav-link d-none d-lg-flex align-items-center ms-3" href="/user/profile" id="linkPerfil">
+            <i class="bi bi-person-circle me-1"></i>Perfil
+        </a>
+
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Abrir menu">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -96,6 +102,8 @@
                 <li class="nav-item"><a class="nav-link" href="#produtos">Produtos</a></li>
                 <li class="nav-item"><a class="nav-link" href="#personais">Personais</a></li>
                 <li class="nav-item"><a class="nav-link" href="#sobre">Sobre</a></li>
+                <!-- Perfil dentro do menu ☰ (somente celular) -->
+                <li class="nav-item d-lg-none"><a class="nav-link" href="perfil.html"><i class="bi bi-person-circle me-1"></i>Perfil</a></li>
             </ul>
             <div class="d-flex gap-2 align-items-center">
                 <a class="btn btn-outline-light-gf btn-sm px-3" href="api/user/login" id="btnEntrar">Entrar</a>
@@ -338,7 +346,7 @@
       return form.checkValidity();
     }
 
-    // Planos
+    // Planos (a assinatura fica salva para aparecer na aba "Plano" do perfil)
     $$('.btn-plano').forEach(b => b.addEventListener('click', () => {
       $('#planoNome').textContent = b.dataset.plano;
       $('#planoPreco').textContent = b.dataset.preco;
@@ -347,6 +355,10 @@
     $('#formPlano').addEventListener('submit', e => {
       e.preventDefault();
       if (!validar(e.target)) return;
+      localStorage.setItem('gf_plano', JSON.stringify({
+        nome: $('#planoNome').textContent, preco: $('#planoPreco').textContent,
+        data: new Date().toLocaleDateString('pt-BR'), status: 'Pendente'
+      }));
       closeModal('#modalPlano');
       toast('Plano ' + $('#planoNome').textContent + ' contratado! Bem-vindo à Gym Fit.');
       e.target.reset(); e.target.classList.remove('was-validated');
@@ -363,7 +375,9 @@
       { id: 7, nome: 'Luvas de Treino', cat: 'acessorios', preco: 49.90, icone: 'bi-hand-index-thumb' },
       { id: 8, nome: 'Faixa Elástica', cat: 'acessorios', preco: 29.90, icone: 'bi-arrows-expand' }
     ];
-    const carrinho = {};
+    // Carrinho salvo no navegador, para a página "Finalizar Pedido" conseguir lê-lo
+    let carrinho = {};
+    try { carrinho = JSON.parse(localStorage.getItem('gf_carrinho')) || {}; } catch { carrinho = {}; }
     function renderProdutos(filtro = 'todos') {
       $('#listaProdutos').innerHTML = produtos
         .filter(p => filtro === 'todos' || p.cat === filtro)
@@ -390,6 +404,7 @@
       toast(produtos.find(p => p.id == id).nome + ' adicionado ao carrinho');
     });
     function atualizarCarrinho() {
+      localStorage.setItem('gf_carrinho', JSON.stringify(carrinho));
       const itens = Object.entries(carrinho).filter(([, q]) => q > 0);
       const qtd = itens.reduce((s, [, q]) => s + q, 0);
       const badge = $('#cartCount');
@@ -415,10 +430,10 @@
       atualizarCarrinho();
     });
     $('#limparCarrinho').addEventListener('click', () => { Object.keys(carrinho).forEach(k => delete carrinho[k]); atualizarCarrinho(); });
+    // Leva para a página de Finalizar Pedido (o carrinho já está salvo)
     $('#finalizarCompra').addEventListener('click', () => {
       if (!Object.values(carrinho).some(q => q > 0)) return toast('Adicione produtos ao carrinho antes de finalizar.');
-      Object.keys(carrinho).forEach(k => delete carrinho[k]); atualizarCarrinho();
-      closeModal('#modalCarrinho'); toast('Compra finalizada! Retire na recepção.');
+      window.location.href = '/user/finalizar/pedido';
     });
     atualizarCarrinho();
 
@@ -437,8 +452,8 @@
       e.target.reset(); e.target.classList.remove('was-validated');
     });
 
-    // Link ativo no menu conforme rolagem
-    const links = $$('.nav-link');
+    // Link ativo no menu conforme rolagem (só links de âncora #)
+    const links = $$('.nav-link[href^="#"]');
     const obs = new IntersectionObserver(entries => {
       entries.forEach(en => {
         if (en.isIntersecting) links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + en.target.id));
