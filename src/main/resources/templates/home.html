@@ -1,11 +1,14 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-bs-theme="dark">
+<html lang="pt-BR" data-bs-theme="dark"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Gym Fit – Disciplina hoje, resultados amanhã</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="icon" type="image/png" th:href="@{/icon/musculo.png}">
     <style>
         :root {
           --gf-bg: #0a0f0d;
@@ -85,7 +88,7 @@
 <!-- NAVBAR -->
 <nav class="navbar navbar-expand-lg fixed-top">
     <div class="container">
-        <a class="navbar-brand" href="#inicio"><i class="bi bi-lightning-charge-fill"></i> GYM <span>FIT</span></a>
+        <a class="navbar-brand" href="/"><i class="bi bi-lightning-charge-fill"></i> GYM <span>FIT</span></a>
 
         <!-- Perfil ao lado da logo (somente PC) -->
         <a class="nav-link d-none d-lg-flex align-items-center ms-3" href="/user/profile" id="linkPerfil">
@@ -97,7 +100,7 @@
         </button>
         <div class="collapse navbar-collapse" id="menu">
             <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
-                <li class="nav-item"><a class="nav-link" href="#inicio">Início</a></li>
+                <li class="nav-item"><a class="nav-link" href="/">Início</a></li>
                 <li class="nav-item"><a class="nav-link" href="#planos">Planos</a></li>
                 <li class="nav-item"><a class="nav-link" href="#produtos">Produtos</a></li>
                 <li class="nav-item"><a class="nav-link" href="#personais">Personais</a></li>
@@ -106,8 +109,20 @@
                 <li class="nav-item d-lg-none"><a class="nav-link" href="perfil.html"><i class="bi bi-person-circle me-1"></i>Perfil</a></li>
             </ul>
             <div class="d-flex gap-2 align-items-center">
-                <a class="btn btn-outline-light-gf btn-sm px-3" href="api/user/login" id="btnEntrar">Entrar</a>
-                <a class="btn btn-green btn-sm px-3" href="api/user/register" id="btnCadastrar">Cadastrar</a>
+
+                <!-- Só aparece para quem NÃO está logado -->
+                <th:block sec:authorize="!isAuthenticated()">
+                    <a class="btn btn-outline-light-gf btn-sm px-3" th:href="@{/api/user/login}" id="btnEntrar">Entrar</a>
+                    <a class="btn btn-green btn-sm px-3" th:href="@{/api/user/register}" id="btnCadastrar">Cadastrar</a>
+                </th:block>
+
+                <!-- Só aparece para quem está logado (logout precisa ser POST com token CSRF) -->
+                <th:block sec:authorize="isAuthenticated()">
+                    <form th:action="@{/logout}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-light-gf btn-sm px-3">Sair</button>
+                    </form>
+                </th:block>
+
                 <button class="btn btn-outline-light-gf btn-sm position-relative" data-bs-toggle="modal" data-bs-target="#modalCarrinho" aria-label="Carrinho">
                     <i class="bi bi-bag"></i>
                     <span id="cartCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success cart-badge d-none">0</span>
@@ -464,7 +479,8 @@
     // Fecha o menu mobile ao clicar em um link
     $$('#menu .nav-link').forEach(l => l.addEventListener('click', () => bootstrap.Collapse.getInstance($('#menu'))?.hide()));
 
-    // Entrar / Cadastrar: sempre navegam para as páginas próprias
+    // Entrar / Cadastrar: navegam para as páginas próprias.
+    // (Quando o usuário está logado esses botões nem existem na página, então a lista fica vazia.)
     $$('#btnEntrar, #btnCadastrar').forEach(a => a.addEventListener('click', e => {
       e.preventDefault();
       window.location.href = a.getAttribute('href');
