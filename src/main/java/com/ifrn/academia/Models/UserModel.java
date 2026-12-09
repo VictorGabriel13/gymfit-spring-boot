@@ -1,10 +1,8 @@
 package com.ifrn.academia.Models;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
+import com.ifrn.academia.entities.RoleUser;
+import jakarta.persistence.*;
+import com.ifrn.academia.entities.Goal;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -19,10 +17,32 @@ public class UserModel {
 
     private String name;
     private LocalDate dateOfBirth;
+    @Column(unique = true, nullable = false)
     private String cpf;
+    @Column(unique = true, nullable = false)
     private String email;
     private String telephone;
     private String password;
+    @Enumerated(EnumType.STRING)
+    private Goal goal;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private RoleUser role = RoleUser.STUDENT;
+
+    public RoleUser getRole() {
+        return role;
+    }
+    public void setRole(RoleUser role) {
+        this.role = role;
+    }
+
+    public Goal getGoal() {
+        return goal;
+    }
+
+    public void setGoal(Goal goal) {
+        this.goal = goal;
+    }
 
     @OneToMany(mappedBy = "user")
     private List<SubscriptionModel> subscriptions = new ArrayList<>();

@@ -57,4 +57,12 @@ public class PlanModel {
     public void setDescription(String description) {
         this.description = description;
     }
+
+    public Boolean getActive() {
+        return active;
+    }
+
+    public void setActive(Boolean active) {
+        this.active = active;
+    }
 }
