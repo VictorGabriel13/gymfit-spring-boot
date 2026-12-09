@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-bs-theme="dark">
+<html lang="pt-BR" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Cadastro – Gym Fit</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="icon" type="image/png" th:href="@{/icon/musculo.png}">
     <style>
         :root {
           --gf-bg: #0a0f0d; --gf-surface: #121a16; --gf-border: #22302a;
@@ -60,33 +61,37 @@
         <div class="col-lg-7">
             <div class="form-card p-4 p-md-5" id="cardForm">
                 <h2 class="h3 fw-bold mb-1">Criar conta</h2>
-                <p class="text-secondary mb-4">Já tem conta? <a href="login-novo.html" class="text-green">Entrar</a></p>
+                <p class="text-secondary mb-4">Já tem conta? <a th:href="@{/api/user/login}" class="text-green">Entrar</a></p>
 
-                <form method="post" action="/api/user/register" id="formCadastro" novalidate>
+                <!-- Erro vindo do servidor (e-mail/CPF repetido, senhas diferentes...) -->
+                <div class="alert alert-danger py-2" th:if="${error}" th:text="${error}" role="alert"></div>
+
+                <!-- th:action inclui o token CSRF automaticamente -->
+                <form th:action="@{/api/user/register}" method="post" id="formCadastro" novalidate>
                     <div class="row g-3">
                         <div class="col-12">
                             <label for="name" class="form-label">Nome completo</label>
-                            <input type="text" class="form-control" id="name" name="name" autocomplete="name" required minlength="5">
+                            <input type="text" class="form-control" id="name" name="name" th:value="${form.name}" autocomplete="name" required minlength="5">
                             <div class="invalid-feedback">Informe nome e sobrenome.</div>
                         </div>
                         <div class="col-md-6">
                             <label for="email" class="form-label">E-mail</label>
-                            <input type="email" class="form-control" id="email" name="email" autocomplete="email" required>
+                            <input type="email" class="form-control" id="email" name="email" th:value="${form.email}" autocomplete="email" required>
                             <div class="invalid-feedback">Informe um e-mail válido.</div>
                         </div>
                         <div class="col-md-6">
                             <label for="telephone" class="form-label">Celular</label>
-                            <input type="tel" class="form-control" id="telephone" name="telephone" placeholder="(84) 99999-9999" inputmode="numeric" autocomplete="tel" required>
+                            <input type="tel" class="form-control" id="telephone" name="telephone" th:value="${form.telephone}" placeholder="(84) 99999-9999" inputmode="numeric" autocomplete="tel" required>
                             <div class="invalid-feedback">Informe um celular com DDD.</div>
                         </div>
                         <div class="col-md-6">
                             <label for="cpf" class="form-label">CPF</label>
-                            <input type="text" class="form-control" id="cpf" name="cpf" placeholder="000.000.000-00" inputmode="numeric" required>
+                            <input type="text" class="form-control" id="cpf" name="cpf" th:value="${form.cpf}" placeholder="000.000.000-00" inputmode="numeric" required>
                             <div class="invalid-feedback" id="cpfErro">Informe um CPF válido.</div>
                         </div>
                         <div class="col-md-6">
                             <label for="dateOfBirth" class="form-label">Data de nascimento</label>
-                            <input type="date" class="form-control" id="dateOfBirth" name="dateOfBirth" required>
+                            <input type="date" class="form-control" id="dateOfBirth" name="dateOfBirth" th:value="${form.dateOfBirth}" required>
                             <div class="invalid-feedback" id="nascErro">Informe sua data de nascimento.</div>
                         </div>
 
@@ -94,15 +99,15 @@
                             <label class="form-label d-block">Plano</label>
                             <div class="row g-2" role="radiogroup" aria-label="Escolha do plano">
                                 <div class="col-sm-4">
-                                    <input type="radio" class="btn-check" name="plano" id="p1" value="Básico" autocomplete="off">
+                                    <input type="radio" class="btn-check" name="plan" id="p1" value="Básico" th:checked="${form.plan == 'Básico'}" autocomplete="off">
                                     <label class="plan-option d-block" for="p1"><strong>Básico</strong><div class="text-green fw-bold">R$ 79/mês</div><small class="text-secondary">Musculação, horário comercial</small></label>
                                 </div>
                                 <div class="col-sm-4">
-                                    <input type="radio" class="btn-check" name="plano" id="p2" value="Plus" autocomplete="off" checked>
+                                    <input type="radio" class="btn-check" name="plan" id="p2" value="Plus" th:checked="${form.plan == 'Plus'}" autocomplete="off">
                                     <label class="plan-option d-block" for="p2"><strong>Plus</strong><div class="text-green fw-bold">R$ 119/mês</div><small class="text-secondary">Acesso livre e aulas coletivas</small></label>
                                 </div>
                                 <div class="col-sm-4">
-                                    <input type="radio" class="btn-check" name="plano" id="p3" value="Premium" autocomplete="off">
+                                    <input type="radio" class="btn-check" name="plan" id="p3" value="Premium" th:checked="${form.plan == 'Premium'}" autocomplete="off">
                                     <label class="plan-option d-block" for="p3"><strong>Premium</strong><div class="text-green fw-bold">R$ 189/mês</div><small class="text-secondary">24h, personal e nutrição</small></label>
                                 </div>
                             </div>
@@ -110,12 +115,13 @@
 
                         <div class="col-12">
                             <label for="objetivo" class="form-label">Objetivo principal</label>
-                            <select class="form-select" id="objetivo" required>
-                                <option value="" selected disabled>Selecione</option>
-                                <option>Ganho de massa muscular</option>
-                                <option>Emagrecimento</option>
-                                <option>Condicionamento e saúde</option>
-                                <option>Reabilitação</option>
+                            <!-- Os value precisam ser iguais aos nomes do seu enum Goal -->
+                            <select class="form-select" id="objetivo" name="goal" required>
+                                <option value="" disabled th:selected="${form.goal == null or form.goal == ''}">Selecione</option>
+                                <option value="HYPERTROPHY" th:selected="${form.goal == 'HYPERTROPHY'}">Ganho de massa muscular</option>
+                                <option value="WEIGHT_LOSS" th:selected="${form.goal == 'WEIGHT_LOSS'}">Emagrecimento</option>
+                                <option value="CONDITIONING" th:selected="${form.goal == 'CONDITIONING'}">Condicionamento e saúde</option>
+                                <option value="REHABILITATION" th:selected="${form.goal == 'REHABILITATION'}">Reabilitação</option>
                             </select>
                             <div class="invalid-feedback">Selecione um objetivo.</div>
                         </div>
@@ -133,7 +139,7 @@
                         <div class="col-md-6">
                             <label for="confirmPassword" class="form-label">Confirmar senha</label>
                             <div class="input-group has-validation">
-                                <input type="password" class="form-control" id="confirmPassword" autocomplete="new-password" required>
+                                <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" autocomplete="new-password" required>
                                 <button class="btn btn-outline-secondary pw-toggle" type="button" data-toggle="#confirmPassword" aria-label="Mostrar senha"><i class="bi bi-eye"></i></button>
                                 <div class="invalid-feedback">As senhas não conferem.</div>
                             </div>
@@ -147,19 +153,10 @@
                             </div>
                         </div>
                         <div class="col-12">
-                            <button type="submit" class="btn btn-green btn-lg w-100">Criar conta</button>
+                            <button type="submit" class="btn btn-green btn-lg w-100" id="btnCriar">Criar conta</button>
                         </div>
                     </div>
                 </form>
-            </div>
-
-            <!-- Sucesso -->
-            <div class="form-card p-4 p-md-5 text-center d-none" id="cardSucesso" role="status">
-                <i class="bi bi-check-circle-fill text-green" style="font-size:3.5rem"></i>
-                <h2 class="h3 fw-bold mt-3">Conta criada!</h2>
-                <p class="text-secondary mb-1">Bem-vindo à Gym Fit, <strong class="text-white" id="sNome"></strong>.</p>
-                <p class="text-secondary">Plano escolhido: <strong class="text-green" id="sPlano"></strong>. Enviamos a confirmação para <span id="sEmail"></span>.</p>
-                <a href="inicio.html" class="btn btn-green px-4">Ir para o site</a>
             </div>
         </div>
     </div>
@@ -246,21 +243,17 @@
       checarSenhas(); checarNascimento();
     }
 
-    // Envio
+    // Envio: valida no navegador e, se estiver tudo certo, deixa o formulário
+    // seguir para o servidor (sem preventDefault e sem tela de sucesso falsa)
     f.addEventListener('submit', e => {
-      e.preventDefault();
       checarCampos();
       f.classList.add('was-validated');
       if (!f.checkValidity()) {
+        e.preventDefault();
         f.querySelector(':invalid')?.focus();
         return;
       }
-      $('#sNome').textContent = $('#name').value.trim().split(' ')[0];
-      $('#sPlano').textContent = f.plano.value;
-      $('#sEmail').textContent = $('#email').value;
-      $('#cardForm').classList.add('d-none');
-      $('#cardSucesso').classList.remove('d-none');
-      $('#cardSucesso').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('#btnCriar').innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Criando conta...';
     });
 </script>
 </body>
