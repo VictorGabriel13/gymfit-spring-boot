@@ -12,7 +12,7 @@
     <style>
         :root {
           --gf-bg: #0a0f0d;
-          --gf-surface: #121a16;
+        --gf-surface: #121a16;
           --gf-border: #22302a;
           --gf-green: #2ee59d;
           --gf-green-dark: #1fbf82;
@@ -166,40 +166,35 @@
         <h2 class="section-title">Escolha seu plano</h2>
         <p class="section-sub mb-5">Sem taxa de matrícula e com opção de cancelar quando quiser.</p>
         <div class="row g-4">
-            <div class="col-md-4">
-                <div class="card-gf p-4 d-flex flex-column">
-                    <h5>Básico</h5>
-                    <div class="plan-price my-3">R$ 79<small>/mês</small></div>
+            <p class="text-secondary" th:if="${#lists.isEmpty(plans)}">Nenhum plano disponível no momento.</p>
+
+            <div class="col-md-4" th:each="p : ${plans}"
+                 th:with="preco=${'R$ ' + #numbers.formatDecimal(p.price, 1, 'POINT', 0, 'COMMA')}, destaque=${p.name == 'Plus'}">
+                <div class="card-gf p-4 d-flex flex-column" th:classappend="${destaque} ? 'plan-featured'">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0" th:text="${p.name}"></h5>
+                        <span class="badge bg-success text-dark" th:if="${destaque}">Mais escolhido</span>
+                    </div>
+                    <div class="plan-price my-3"><span th:text="${preco}"></span><small>/mês</small></div>
+
                     <ul class="list-unstyled plan-list flex-grow-1">
-                        <li><i class="bi bi-check-lg"></i>Acesso à musculação</li>
-                        <li><i class="bi bi-check-lg"></i>Horário comercial</li>
-                        <li><i class="bi bi-check-lg"></i>Avaliação física inicial</li>
+                        <li th:each="item : ${#strings.arraySplit(p.description, ';')}">
+                            <i class="bi bi-check-lg"></i><span th:text="${item}"></span>
+                        </li>
                     </ul>
-                    <button class="btn btn-outline-light-gf w-100 mt-3 btn-plano" data-plano="Básico" data-preco="R$ 79/mês">Assinar Básico</button>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card-gf plan-featured p-4 d-flex flex-column">
-                    <div class="d-flex justify-content-between align-items-center"><h5 class="mb-0">Plus</h5><span class="badge bg-success text-dark">Mais escolhido</span></div>
-                    <div class="plan-price my-3">R$ 119<small>/mês</small></div>
-                    <ul class="list-unstyled plan-list flex-grow-1">
-                        <li><i class="bi bi-check-lg"></i>Acesso livre 6h–23h</li>
-                        <li><i class="bi bi-check-lg"></i>Aulas coletivas</li>
-                        <li><i class="bi bi-check-lg"></i>Treino montado por instrutor</li>
-                    </ul>
-                    <button class="btn btn-green w-100 mt-3 btn-plano" data-plano="Plus" data-preco="R$ 119/mês">Assinar Plus</button>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card-gf p-4 d-flex flex-column">
-                    <h5>Premium</h5>
-                    <div class="plan-price my-3">R$ 189<small>/mês</small></div>
-                    <ul class="list-unstyled plan-list flex-grow-1">
-                        <li><i class="bi bi-check-lg"></i>Acesso 24h em todas as unidades</li>
-                        <li><i class="bi bi-check-lg"></i>2 sessões mensais com personal</li>
-                        <li><i class="bi bi-check-lg"></i>Acompanhamento nutricional</li>
-                    </ul>
-                    <button class="btn btn-outline-light-gf w-100 mt-3 btn-plano" data-plano="Premium" data-preco="R$ 189/mês">Assinar Premium</button>
+
+                    <!-- Visitante: vai para o cadastro com o plano marcado -->
+                    <a sec:authorize="!isAuthenticated()" class="btn w-100 mt-3"
+                       th:classappend="${destaque} ? 'btn-green' : 'btn-outline-light-gf'"
+                       th:href="@{/api/user/register(plan=${p.name})}"
+                       th:text="'Assinar ' + ${p.name}"></a>
+
+                    <!-- Logado: abre o modal -->
+                    <button sec:authorize="isAuthenticated()" type="button" class="btn w-100 mt-3 btn-plano"
+                            th:classappend="${destaque} ? 'btn-green' : 'btn-outline-light-gf'"
+                            th:data-plano="${p.name}"
+                            th:data-preco="${preco + '/mês'}"
+                            th:text="'Assinar ' + ${p.name}"></button>
                 </div>
             </div>
         </div>
