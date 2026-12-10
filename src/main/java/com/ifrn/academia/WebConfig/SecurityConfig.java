@@ -21,9 +21,14 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/home", "/api/user/login", "/api/user/register",
+                        // públicas
+                        .requestMatchers("/", "/home", "/error", "/api/user/login", "/api/user/register",
                                 "/icon/**", "/css/**", "/js/**", "/img/**").permitAll()
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        // por perfil
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/trainer/**").hasAnyRole("TRAINER", "ADMIN")
+                        // qualquer usuário logado
+                        .requestMatchers("/api/user/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
