@@ -1,19 +1,33 @@
 package com.ifrn.academia.Models;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import com.ifrn.academia.entities.ProductType;
+import jakarta.persistence.*;
+
+import java.math.BigDecimal;
 
 @Entity
 public class ProductModel {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     private String name;
-    private Double price;
+
+    @Column(length = 500)
+    private String description;
+
+    @Column(precision = 10, scale = 2, nullable = false)
+    private BigDecimal price;
+
     private int stock;
+
     private String imgURL;
+
+    @Enumerated(EnumType.STRING)
+    private ProductType type;
+
+    private Boolean active = true;
 
     public Long getId() {
         return id;
@@ -31,11 +45,19 @@ public class ProductModel {
         this.name = name;
     }
 
-    public Double getPrice() {
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public BigDecimal getPrice() {
         return price;
     }
 
-    public void setPrice(Double price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
 
@@ -53,5 +75,21 @@ public class ProductModel {
 
     public void setImgURL(String imgURL) {
         this.imgURL = imgURL;
+    }
+
+    public ProductType getType() {
+        return type;
+    }
+
+    public void setType(ProductType type) {
+        this.type = type;
+    }
+
+    public Boolean getActive() {
+        return active;
+    }
+
+    public void setActive(Boolean active) {
+        this.active = active;
     }
 }

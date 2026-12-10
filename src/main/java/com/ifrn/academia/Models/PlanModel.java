@@ -1,10 +1,12 @@
 package com.ifrn.academia.Models;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 
 @Entity
@@ -13,9 +15,13 @@ public class PlanModel {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
-    private Double price;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal price;
+
     private Duration planduration;
     private String description;
+    private Boolean active;
 
     public Long getId() {
         return id;
@@ -33,11 +39,11 @@ public class PlanModel {
         this.name = name;
     }
 
-    public Double getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 
-    public void setPrice(Double price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
 
@@ -55,5 +61,13 @@ public class PlanModel {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public Boolean getActive() {
+        return active;
+    }
+
+    public void setActive(Boolean active) {
+        this.active = active;
     }
 }
