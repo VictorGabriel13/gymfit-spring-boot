@@ -2,9 +2,11 @@ package com.ifrn.academia.WebConfig;
 
 import com.ifrn.academia.Models.PlanModel;
 import com.ifrn.academia.Models.ProductModel;
+import com.ifrn.academia.Models.TrainerModel;
 import com.ifrn.academia.Models.UserModel;
 import com.ifrn.academia.Repositories.PlanRepository;
 import com.ifrn.academia.Repositories.ProductRepository;
+import com.ifrn.academia.Repositories.TrainerRepository;
 import com.ifrn.academia.Repositories.UserRepository;
 import com.ifrn.academia.entities.Goal;
 import com.ifrn.academia.entities.ProductType;
@@ -24,14 +26,26 @@ public class DataInitializer implements CommandLineRunner {
     private final PlanRepository plans;
     private final UserRepository users;
     private final ProductRepository products;
+    private final TrainerRepository trainers;
     private final PasswordEncoder encoder;
     private final String adminPassword;
 
-    public DataInitializer(PlanRepository plans, UserRepository users,ProductRepository products, PasswordEncoder encoder,
+    @Value("${app.trainer.rafael.password}")
+    private String rafaelPassword;
+
+    @Value("${app.trainer.camila.password}")
+    private String camilaPassword;
+
+    @Value("${app.trainer.thiago.password}")
+    private String thiagoPassword;
+
+    public DataInitializer(PlanRepository plans, UserRepository users, ProductRepository products,
+                           TrainerRepository trainers, PasswordEncoder encoder,
                            @Value("${app.admin.password}") String adminPassword) {
         this.plans = plans;
         this.users = users;
         this.products = products;
+        this.trainers = trainers;
         this.encoder = encoder;
         this.adminPassword = adminPassword;
     }
@@ -39,9 +53,9 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
         if (plans.count() == 0) {
-            savePlan("Básico", "Acesso à musculação", "79.00");
-            savePlan("Plus", "Musculação e aulas coletivas", "119.00");
-            savePlan("Premium", "Acesso completo com personal", "189.00");
+            savePlan("Básico", "Acesso à musculação;Horário comercial;Avaliação física inicial", "79.00");
+            savePlan("Plus", "Acesso livre 6h–23h;Aulas coletivas;Treino montado por instrutor", "119.00");
+            savePlan("Premium", "Acesso 24h em todas as unidades;2 sessões mensais com personal;Acompanhamento nutricional", "189.00");
         }
 
         if (!users.existsByEmail("admin@gymfit.com")) {
@@ -67,6 +81,10 @@ public class DataInitializer implements CommandLineRunner {
             saveProduct("Luvas de Treino", "49.90", ProductType.ACCESSORY);
             saveProduct("Faixa Elástica", "29.90", ProductType.ACCESSORY);
         }
+
+        saveTrainer("Rafael Moura", "rafael@gymfit.com", "00000000001", "Hipertrofia e força", 8, rafaelPassword);
+        saveTrainer("Camila Lopes", "camila@gymfit.com", "00000000002", "Emagrecimento e funcional", 6, camilaPassword);
+        saveTrainer("Thiago Souza", "thiago@gymfit.com", "00000000003", "Reabilitação e mobilidade", 10, thiagoPassword);
     }
 
     private void savePlan(String name, String description, String price) {
@@ -78,6 +96,7 @@ public class DataInitializer implements CommandLineRunner {
         plan.setActive(true);
         plans.save(plan);
     }
+
     private void saveProduct(String name, String price, ProductType type) {
         ProductModel product = new ProductModel();
         product.setName(name);
@@ -85,5 +104,26 @@ public class DataInitializer implements CommandLineRunner {
         product.setType(type);
         product.setStock(20);
         products.save(product);
+    }
+
+    private void saveTrainer(String name, String email, String cpf, String specialty, int years, String password) {
+        if (users.existsByEmail(email)) return;
+
+        UserModel user = new UserModel();
+        user.setName(name);
+        user.setEmail(email);
+        user.setCpf(cpf);
+        user.setTelephone("00000000000");
+        user.setDateOfBirth(LocalDate.of(1995, 1, 1));
+        user.setGoal(Goal.CONDITIONING);
+        user.setRole(RoleUser.TRAINER);
+        user.setPassword(encoder.encode(password));
+        users.save(user);
+
+        TrainerModel trainer = new TrainerModel();
+        trainer.setUser(user);
+        trainer.setSpecialty(specialty);
+        trainer.setYearsOfExperience(years);
+        trainers.save(trainer);
     }
 }
