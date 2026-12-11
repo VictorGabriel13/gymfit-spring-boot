@@ -3,6 +3,7 @@ package com.ifrn.academia.controller;
 import com.ifrn.academia.Models.UserModel;
 import com.ifrn.academia.Repositories.OrderRepository;
 import com.ifrn.academia.Repositories.SubscriptionRepository;
+import com.ifrn.academia.Repositories.TrainerRepository;
 import com.ifrn.academia.Repositories.UserRepository;
 import com.ifrn.academia.dto.ProfileRequest;
 import org.springframework.stereotype.Controller;
@@ -21,11 +22,13 @@ public class ProfileController {
     private final UserRepository userRepository;
     private final SubscriptionRepository subscriptionRepository;
     private OrderRepository orderRepository;
+    private final TrainerRepository trainerRepository;
 
-    public ProfileController(UserRepository userRepository, SubscriptionRepository subscriptionRepository,OrderRepository orderRepository) {
+    public ProfileController(UserRepository userRepository, SubscriptionRepository subscriptionRepository,OrderRepository orderRepository,TrainerRepository trainerRepository) {
         this.userRepository = userRepository;
         this.subscriptionRepository = subscriptionRepository;
         this.orderRepository = orderRepository;
+        this.trainerRepository = trainerRepository;
     }
 
     @GetMapping
@@ -34,6 +37,7 @@ public class ProfileController {
         model.addAttribute("subscription", subscriptionRepository
                 .findFirstByUserEmailOrderByIdDesc(principal.getName()).orElse(null));
         model.addAttribute("orders", orderRepository.findByUserEmailOrderByIdDesc(principal.getName()));
+        model.addAttribute("trainer", trainerRepository.findByUserEmail(principal.getName()).orElse(null));
         return "profile";
     }
 

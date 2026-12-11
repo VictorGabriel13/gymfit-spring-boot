@@ -48,9 +48,15 @@
 <main class="container py-4 py-lg-5" style="max-width: 860px">
     <div class="d-flex align-items-center gap-3 mb-4">
         <div class="avatar flex-shrink-0" th:text="${#strings.toUpperCase(#strings.substring(user.name, 0, 1))}"></div>
-        <div>
-            <h1 class="h3 fw-bold mb-0" th:text="${user.name}"></h1>
+                <div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <h1 class="h3 fw-bold mb-0" th:text="${user.name}"></h1>
+                <span class="badge bg-success text-dark"
+                      th:text="${user.role.name() == 'ADMIN'} ? 'Administrador' : (${user.role.name() == 'TRAINER'} ? 'Personal' : 'Aluno')"></span>
+            </div>
             <div class="text-secondary" th:text="${user.email}"></div>
+            <div class="small text-secondary mt-1" th:if="${trainer != null}"
+                 th:text="${trainer.specialty + ' · ' + trainer.yearsOfExperience + ' anos de experiência'}"></div>
         </div>
     </div>
 
