@@ -1,7 +1,9 @@
 package com.ifrn.academia.controller;
 
 import com.ifrn.academia.Models.PlanModel;
+import com.ifrn.academia.Models.ProductModel;
 import com.ifrn.academia.Repositories.PlanRepository;
+import com.ifrn.academia.Repositories.ProductRepository;
 import com.ifrn.academia.Service.UserService;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
@@ -14,8 +16,10 @@ import java.util.List;
 public class HomeController {
 
     private final PlanRepository planRepository;
-    public HomeController(PlanRepository planRepository) {
+    private final ProductRepository productRepository;
+    public HomeController(PlanRepository planRepository,ProductRepository productRepository) {
         this.planRepository = planRepository;
+        this.productRepository = productRepository;
     }
 
     @GetMapping("/")
@@ -27,14 +31,14 @@ public class HomeController {
     public String homeController() {
         return "home";
     }
-
-    @GetMapping("/user/finalizar/pedido")
-    public String finalizar() {
-        return "finalizar-pedido";
-    }
-
     @ModelAttribute("plans")
     public List<PlanModel> plans() {
         return planRepository.findAll(Sort.by("price"));
     }
+
+    @ModelAttribute("products")
+    public List<ProductModel> products() {
+        return productRepository.findByActiveTrueOrderById();
+    }
+
 }

@@ -1,10 +1,13 @@
 package com.ifrn.academia.WebConfig;
 
 import com.ifrn.academia.Models.PlanModel;
+import com.ifrn.academia.Models.ProductModel;
 import com.ifrn.academia.Models.UserModel;
 import com.ifrn.academia.Repositories.PlanRepository;
+import com.ifrn.academia.Repositories.ProductRepository;
 import com.ifrn.academia.Repositories.UserRepository;
 import com.ifrn.academia.entities.Goal;
+import com.ifrn.academia.entities.ProductType;
 import com.ifrn.academia.entities.RoleUser;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
@@ -20,13 +23,15 @@ public class DataInitializer implements CommandLineRunner {
 
     private final PlanRepository plans;
     private final UserRepository users;
+    private final ProductRepository products;
     private final PasswordEncoder encoder;
     private final String adminPassword;
 
-    public DataInitializer(PlanRepository plans, UserRepository users, PasswordEncoder encoder,
+    public DataInitializer(PlanRepository plans, UserRepository users,ProductRepository products, PasswordEncoder encoder,
                            @Value("${app.admin.password}") String adminPassword) {
         this.plans = plans;
         this.users = users;
+        this.products = products;
         this.encoder = encoder;
         this.adminPassword = adminPassword;
     }
@@ -51,6 +56,17 @@ public class DataInitializer implements CommandLineRunner {
             admin.setPassword(encoder.encode(adminPassword));
             users.save(admin);
         }
+
+        if (products.count() == 0) {
+            saveProduct("Whey Protein 900g", "129.90", ProductType.SUPPLEMENT);
+            saveProduct("Creatina 300g", "89.90", ProductType.SUPPLEMENT);
+            saveProduct("Pré-treino 300g", "99.90", ProductType.SUPPLEMENT);
+            saveProduct("Camiseta Dry Fit", "59.90", ProductType.CLOTHING);
+            saveProduct("Shorts de Treino", "69.90", ProductType.CLOTHING);
+            saveProduct("Garrafa 1L", "39.90", ProductType.ACCESSORY);
+            saveProduct("Luvas de Treino", "49.90", ProductType.ACCESSORY);
+            saveProduct("Faixa Elástica", "29.90", ProductType.ACCESSORY);
+        }
     }
 
     private void savePlan(String name, String description, String price) {
@@ -61,5 +77,13 @@ public class DataInitializer implements CommandLineRunner {
         plan.setPlanduration(Duration.ofDays(30));
         plan.setActive(true);
         plans.save(plan);
+    }
+    private void saveProduct(String name, String price, ProductType type) {
+        ProductModel product = new ProductModel();
+        product.setName(name);
+        product.setPrice(new BigDecimal(price));
+        product.setType(type);
+        product.setStock(20);
+        products.save(product);
     }
 }

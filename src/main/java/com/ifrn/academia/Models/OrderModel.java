@@ -33,6 +33,8 @@ public class OrderModel {
 
     private LocalDateTime orderDate = LocalDateTime.now();
 
+    private String address;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItemModel> items = new ArrayList<>();
 
@@ -90,5 +92,13 @@ public class OrderModel {
 
     public void setItems(List<OrderItemModel> items) {
         this.items = items;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
     }
 }

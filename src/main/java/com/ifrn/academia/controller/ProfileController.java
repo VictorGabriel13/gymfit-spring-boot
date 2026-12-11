@@ -1,6 +1,7 @@
 package com.ifrn.academia.controller;
 
 import com.ifrn.academia.Models.UserModel;
+import com.ifrn.academia.Repositories.OrderRepository;
 import com.ifrn.academia.Repositories.SubscriptionRepository;
 import com.ifrn.academia.Repositories.UserRepository;
 import com.ifrn.academia.dto.ProfileRequest;
@@ -19,10 +20,12 @@ public class ProfileController {
 
     private final UserRepository userRepository;
     private final SubscriptionRepository subscriptionRepository;
+    private OrderRepository orderRepository;
 
-    public ProfileController(UserRepository userRepository, SubscriptionRepository subscriptionRepository) {
+    public ProfileController(UserRepository userRepository, SubscriptionRepository subscriptionRepository,OrderRepository orderRepository) {
         this.userRepository = userRepository;
         this.subscriptionRepository = subscriptionRepository;
+        this.orderRepository = orderRepository;
     }
 
     @GetMapping
@@ -30,6 +33,7 @@ public class ProfileController {
         model.addAttribute("user", userRepository.findByEmail(principal.getName()).orElseThrow());
         model.addAttribute("subscription", subscriptionRepository
                 .findFirstByUserEmailOrderByIdDesc(principal.getName()).orElse(null));
+        model.addAttribute("orders", orderRepository.findByUserEmailOrderByIdDesc(principal.getName()));
         return "profile";
     }
 

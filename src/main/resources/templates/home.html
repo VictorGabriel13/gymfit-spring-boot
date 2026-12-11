@@ -106,7 +106,7 @@
                 <li class="nav-item"><a class="nav-link" href="#personais">Personais</a></li>
                 <li class="nav-item"><a class="nav-link" href="#sobre">Sobre</a></li>
                 <!-- Perfil dentro do menu ☰ (somente celular) -->
-                <li class="nav-item d-lg-none"><a class="nav-link" href="perfil.html"><i class="bi bi-person-circle me-1"></i>Perfil</a></li>
+                <li class="nav-item d-lg-none"><a class="nav-link" th:href="@{/api/user/profile}"><i class="bi bi-person-circle me-1"></i>Perfil</a></li>
             </ul>
             <div class="d-flex gap-2 align-items-center">
 
@@ -116,6 +116,9 @@
                     <a class="btn btn-green btn-sm px-3" th:href="@{/api/user/register}" id="btnCadastrar">Cadastrar</a>
                 </th:block>
 
+                <a sec:authorize="hasRole('ADMIN')" class="btn btn-green btn-sm px-3" th:href="@{/api/admin}">
+                    <i class="bi bi-shield-lock me-1"></i>Admin
+                </a>
                 <!-- Só aparece para quem está logado (logout precisa ser POST com token CSRF) -->
                 <th:block sec:authorize="isAuthenticated()">
                     <form th:action="@{/logout}" method="post" class="d-inline">
@@ -191,10 +194,11 @@
 
                     <!-- Logado: abre o modal -->
                     <button sec:authorize="isAuthenticated()" type="button" class="btn w-100 mt-3 btn-plano"
-                            th:classappend="${destaque} ? 'btn-green' : 'btn-outline-light-gf'"
-                            th:data-plano="${p.name}"
-                            th:data-preco="${preco + '/mês'}"
-                            th:text="'Assinar ' + ${p.name}"></button>
+                    th:classappend="${destaque} ? 'btn-green' : 'btn-outline-light-gf'"
+                    th:data-plano="${p.name}"
+                    th:data-id="${p.id}"
+                    th:data-preco="${preco + '/mês'}"
+                    th:text="'Assinar ' + ${p.name}"></button>
                 </div>
             </div>
         </div>
@@ -311,7 +315,11 @@
         <div class="modal-header border-0"><h5 class="modal-title" id="tPlano">Confirmar plano</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
         <div class="modal-body">
             <p>Você escolheu o plano <strong class="text-green" id="planoNome"></strong> por <strong id="planoPreco"></strong>.</p>
-            <form id="formPlano" novalidate>
+            <form th:action="@{/api/user/subscribe}" method="post">
+                <input type="hidden" name="planId" id="planoId">
+                <p class="small text-secondary">O pagamento é feito na recepção.</p>
+                <button class="btn btn-green w-100" type="submit">Confirmar assinatura</button>
+            </form>
                 <div class="mb-3"><label class="form-label" for="pNome">Nome</label><input type="text" class="form-control" id="pNome" required><div class="invalid-feedback">Informe seu nome.</div></div>
                 <div class="mb-3"><label class="form-label" for="pPagamento">Forma de pagamento</label>
                     <select class="form-select" id="pPagamento"><option>Cartão de crédito</option><option>Pix</option><option>Boleto</option></select></div>
@@ -342,6 +350,9 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:inline="javascript">
+    const produtosBanco = /*[[${products}]]*/ [];
+</script>
 <script>
     const $ = (s, el = document) => el.querySelector(s);
     const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -360,31 +371,14 @@
     $$('.btn-plano').forEach(b => b.addEventListener('click', () => {
       $('#planoNome').textContent = b.dataset.plano;
       $('#planoPreco').textContent = b.dataset.preco;
+      $('#planoId').value = b.dataset.id;
       bootstrap.Modal.getOrCreateInstance($('#modalPlano')).show();
     }));
-    $('#formPlano').addEventListener('submit', e => {
-      e.preventDefault();
-      if (!validar(e.target)) return;
-      localStorage.setItem('gf_plano', JSON.stringify({
-        nome: $('#planoNome').textContent, preco: $('#planoPreco').textContent,
-        data: new Date().toLocaleDateString('pt-BR'), status: 'Pendente'
-      }));
-      closeModal('#modalPlano');
-      toast('Plano ' + $('#planoNome').textContent + ' contratado! Bem-vindo à Gym Fit.');
-      e.target.reset(); e.target.classList.remove('was-validated');
-    });
-
-    // Produtos
-    const produtos = [
-      { id: 1, nome: 'Whey Protein 900g', cat: 'suplementos', preco: 129.90, icone: 'bi-cup-straw' },
-      { id: 2, nome: 'Creatina 300g', cat: 'suplementos', preco: 89.90, icone: 'bi-capsule' },
-      { id: 3, nome: 'Pré-treino 300g', cat: 'suplementos', preco: 99.90, icone: 'bi-lightning-charge' },
-      { id: 4, nome: 'Camiseta Dry Fit', cat: 'roupas', preco: 59.90, icone: 'bi-person-standing' },
-      { id: 5, nome: 'Shorts de Treino', cat: 'roupas', preco: 69.90, icone: 'bi-person-standing' },
-      { id: 6, nome: 'Garrafa 1L', cat: 'acessorios', preco: 39.90, icone: 'bi-droplet' },
-      { id: 7, nome: 'Luvas de Treino', cat: 'acessorios', preco: 49.90, icone: 'bi-hand-index-thumb' },
-      { id: 8, nome: 'Faixa Elástica', cat: 'acessorios', preco: 29.90, icone: 'bi-arrows-expand' }
-    ];
+    const categorias = { SUPPLEMENT: 'suplementos', CLOTHING: 'roupas', ACCESSORY: 'acessorios' };
+const icones = { SUPPLEMENT: 'bi-capsule', CLOTHING: 'bi-person-standing', ACCESSORY: 'bi-droplet' };
+const produtos = produtosBanco.map(p => ({
+  id: p.id, nome: p.name, preco: p.price, cat: categorias[p.type], icone: icones[p.type]
+}));
     // Carrinho salvo no navegador, para a página "Finalizar Pedido" conseguir lê-lo
     let carrinho = {};
     try { carrinho = JSON.parse(localStorage.getItem('gf_carrinho')) || {}; } catch { carrinho = {}; }
@@ -415,7 +409,7 @@
     });
     function atualizarCarrinho() {
       localStorage.setItem('gf_carrinho', JSON.stringify(carrinho));
-      const itens = Object.entries(carrinho).filter(([, q]) => q > 0);
+      const itens = Object.entries(carrinho).filter(([id, q]) => q > 0 && produtos.some(p => p.id == id));
       const qtd = itens.reduce((s, [, q]) => s + q, 0);
       const badge = $('#cartCount');
       badge.textContent = qtd; badge.classList.toggle('d-none', qtd === 0);
@@ -443,7 +437,7 @@
     // Leva para a página de Finalizar Pedido (o carrinho já está salvo)
     $('#finalizarCompra').addEventListener('click', () => {
       if (!Object.values(carrinho).some(q => q > 0)) return toast('Adicione produtos ao carrinho antes de finalizar.');
-      window.location.href = '/user/finalizar/pedido';
+      window.location.href = '/api/user/finalizar/pedido';
     });
     atualizarCarrinho();
 
