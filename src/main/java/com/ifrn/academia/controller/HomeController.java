@@ -27,10 +27,6 @@ public class HomeController {
     public String homeController() {
         return "home";
     }
-    @GetMapping("/user/profile")
-    public String profile() {
-        return "profile";
-    }
 
     @GetMapping("/user/finalizar/pedido")
     public String finalizar() {
