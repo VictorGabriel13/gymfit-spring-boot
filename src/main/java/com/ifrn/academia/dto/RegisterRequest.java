@@ -1,22 +1,42 @@
 package com.ifrn.academia.dto;
 
+import jakarta.validation.constraints.*;
+import org.hibernate.validator.constraints.br.CPF;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 
 public class RegisterRequest {
 
+    @NotBlank(message = "Informe o nome.")
+    @Size(min = 5, message = "Informe nome e sobrenome.")
     private String name;
+
+    @NotBlank(message = "Informe o e-mail.")
+    @Email(message = "E-mail inválido.")
     private String email;
+
+    @NotBlank(message = "Informe o celular.")
+    @Pattern(regexp = "\\D*(\\d\\D*){10,11}", message = "Celular inválido.")
     private String telephone;
+
+    @NotBlank(message = "Informe o CPF.")
+    @CPF(message = "CPF inválido.")
     private String cpf;
 
+    @NotNull(message = "Informe a data de nascimento.")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate dateOfBirth;
 
     private String plan = "Plus";
+
+    @NotBlank(message = "Selecione um objetivo.")
     private String goal;
+
+    @NotNull(message = "Informe a senha.")
+    @Size(min = 8, message = "A senha precisa de pelo menos 8 caracteres.")
     private String password;
+
     private String confirmPassword;
 
     public String getName() { return name; }
