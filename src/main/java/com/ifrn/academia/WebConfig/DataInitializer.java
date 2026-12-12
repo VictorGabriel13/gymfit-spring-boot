@@ -1,13 +1,7 @@
 package com.ifrn.academia.WebConfig;
 
-import com.ifrn.academia.Models.PlanModel;
-import com.ifrn.academia.Models.ProductModel;
-import com.ifrn.academia.Models.TrainerModel;
-import com.ifrn.academia.Models.UserModel;
-import com.ifrn.academia.Repositories.PlanRepository;
-import com.ifrn.academia.Repositories.ProductRepository;
-import com.ifrn.academia.Repositories.TrainerRepository;
-import com.ifrn.academia.Repositories.UserRepository;
+import com.ifrn.academia.Models.*;
+import com.ifrn.academia.Repositories.*;
 import com.ifrn.academia.entities.Goal;
 import com.ifrn.academia.entities.ProductType;
 import com.ifrn.academia.entities.RoleUser;
@@ -19,6 +13,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.util.List;
 
 @Component
 public class DataInitializer implements CommandLineRunner {
@@ -27,6 +22,7 @@ public class DataInitializer implements CommandLineRunner {
     private final UserRepository users;
     private final ProductRepository products;
     private final TrainerRepository trainers;
+    private final ExerciseRepository exercises;
     private final PasswordEncoder encoder;
     private final String adminPassword;
 
@@ -39,13 +35,14 @@ public class DataInitializer implements CommandLineRunner {
     @Value("${app.trainer.thiago.password}")
     private String thiagoPassword;
 
-    public DataInitializer(PlanRepository plans, UserRepository users, ProductRepository products,
+    public DataInitializer(PlanRepository plans, UserRepository users, ProductRepository products, ExerciseRepository exercises,
                            TrainerRepository trainers, PasswordEncoder encoder,
                            @Value("${app.admin.password}") String adminPassword) {
         this.plans = plans;
         this.users = users;
         this.products = products;
         this.trainers = trainers;
+        this.exercises = exercises;
         this.encoder = encoder;
         this.adminPassword = adminPassword;
     }
@@ -85,6 +82,16 @@ public class DataInitializer implements CommandLineRunner {
         saveTrainer("Rafael Moura", "rafael@gymfit.com", "00000000001", "Hipertrofia e força", 8, rafaelPassword);
         saveTrainer("Camila Lopes", "camila@gymfit.com", "00000000002", "Emagrecimento e funcional", 6, camilaPassword);
         saveTrainer("Thiago Souza", "thiago@gymfit.com", "00000000003", "Reabilitação e mobilidade", 10, thiagoPassword);
+
+        if (exercises.count() == 0) {
+            for (String name : List.of("Supino reto", "Supino inclinado", "Tríceps na polia", "Puxada frontal",
+                    "Remada curvada", "Rosca direta", "Agachamento", "Leg press", "Cadeira extensora",
+                    "Desenvolvimento", "Elevação lateral", "Abdominal")) {
+                ExerciseModel exercise = new ExerciseModel();
+                exercise.setName(name);
+                exercises.save(exercise);
+            }
+        }
     }
 
     private void savePlan(String name, String description, String price) {

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Área do personal – Gym Fit</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="icon" type="image/png" th:href="@{/icon/musculo.png}">
+    <style>
+        :root { --bs-body-bg: #0a0f0d; --bs-body-font-family: "Segoe UI", system-ui, sans-serif; }
+        .brand { font-weight: 800; font-size: 1.35rem; color: #fff; text-decoration: none; }
+        .brand i, .brand span, .text-green { color: #2ee59d; }
+        .card-gf { background: #121a16; border: 1px solid #22302a; border-radius: .9rem; }
+        .btn-green, .btn-green:hover { background: #2ee59d; border-color: #2ee59d; color: #04140d; font-weight: 700; }
+        .form-control, .form-select { background: #0d1411; border-color: #22302a; }
+    </style>
+</head>
+<body>
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a class="brand" th:href="@{/home}"><i class="bi bi-lightning-charge-fill"></i> GYM <span>FIT</span></a>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary btn-sm" th:href="@{/home}"><i class="bi bi-arrow-left"></i> Início</a>
+            <form th:action="@{/logout}" method="post"><button type="submit" class="btn btn-outline-secondary btn-sm">Sair</button></form>
+        </div>
+    </div>
+    <h1 class="h3 fw-bold mb-4">Área do personal</h1>
+    <div class="alert alert-info py-2" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-danger py-2" th:if="${error}" th:text="${error}"></div>
+
+    <section class="card-gf p-4 mb-4">
+        <h2 class="h5 text-green">Alunos</h2>
+        <p class="text-secondary mb-0" th:if="${#lists.isEmpty(students)}">Nenhum aluno cadastrado.</p>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(students)}">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Nome</th><th>Objetivo</th><th>Plano</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${students}">
+                    <td th:text="${s.name}"></td>
+                    <td th:text="${s.goal == null} ? '—'
+                    : (${s.goal.name() == 'HYPERTROPHY'} ? 'Ganho de massa muscular'
+                    : (${s.goal.name() == 'WEIGHT_LOSS'} ? 'Emagrecimento'
+                    : (${s.goal.name() == 'CONDITIONING'} ? 'Condicionamento'
+                    : 'Saúde e bem-estar')))"></td>
+                    <td th:text="${#lists.isEmpty(s.subscriptions) ? '—' : s.subscriptions[s.subscriptions.size() - 1].plan.name}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card-gf p-4 mb-4">
+        <h2 class="h5 text-green">Montar treino</h2>
+        <form th:action="@{/api/trainer/workouts}" method="post">
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="studentId">Aluno</label>
+                    <select class="form-select" id="studentId" name="studentId" required>
+                        <option value="" disabled selected>Selecione</option>
+                        <option th:each="s : ${students}" th:value="${s.id}" th:text="${s.name}"></option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="name">Nome do treino</label>
+                    <input class="form-control" id="name" name="name" placeholder="Treino A – Peito e tríceps" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="notes">Observações</label>
+                    <input class="form-control" id="notes" name="notes" maxlength="500">
+                </div>
+            </div>
+
+            <div id="linhas"></div>
+            <button type="button" class="btn btn-outline-secondary btn-sm mt-2" id="addLinha"><i class="bi bi-plus"></i> Exercício</button>
+            <div><button class="btn btn-green mt-4" type="submit">Salvar treino</button></div>
+        </form>
+    </section>
+
+    <section class="card-gf p-4">
+        <h2 class="h5 text-green">Treinos que criei</h2>
+        <p class="text-secondary mb-0" th:if="${#lists.isEmpty(workouts)}">Nenhum treino ainda.</p>
+        <div class="border-bottom border-secondary-subtle py-3" th:each="w : ${workouts}">
+            <div class="d-flex justify-content-between">
+                <div><strong th:text="${w.name}"></strong> <span class="text-secondary" th:text="'· ' + ${w.student.name}"></span></div>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-outline-primary btn-sm" th:href="@{/api/trainer/workouts/{id}/edit(id=${w.id})}">Editar</a>
+                    <form th:action="@{/api/trainer/workouts/{id}/delete(id=${w.id})}" method="post">
+                        <button class="btn btn-outline-danger btn-sm">Excluir</button>
+                    </form>
+                </div>
+            </div>
+            <div class="small text-secondary" th:each="e : ${w.exercises}"
+                 th:text="${e.exercise.name + ' – ' + e.sets + ' x ' + e.reps + ' (descanso ' + e.restSeconds + 's)'}"></div>
+        </div>
+    </section>
+
+        <section class="card-gf p-4 mt-4">
+        <h2 class="h5 text-green">Histórico de treinos concluídos</h2>
+        <p class="text-secondary mb-0" th:if="${#lists.isEmpty(logs)}">Nenhum treino concluído ainda.</p>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(logs)}">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Data</th><th>Aluno</th><th>Treino</th><th>Observação</th></tr></thead>
+                <tbody>
+                <tr th:each="l : ${logs}">
+                    <td th:text="${#temporals.format(l.completedAt, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td th:text="${l.student.name}"></td>
+                    <td th:text="${l.workout.name}"></td>
+                    <td th:text="${l.notes != null ? l.notes : '—'}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+        <section class="card-gf p-4 mt-4">
+        <h2 class="h5 text-green">Aulas agendadas</h2>
+        <p class="text-secondary mb-0" th:if="${#lists.isEmpty(bookings)}">Nenhum pedido de aula.</p>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom border-secondary-subtle py-3"
+             th:each="b : ${bookings}">
+            <div>
+                <strong th:text="${b.student.name}"></strong>
+                <div class="small text-secondary" th:text="${#temporals.format(b.scheduledAt, 'dd/MM/yyyy HH:mm')}"></div>
+            </div>
+            <div class="d-flex gap-2 align-items-center" th:if="${b.status.name() == 'PENDING'}">
+                <form th:action="@{/api/trainer/bookings/{id}/accept(id=${b.id})}" method="post">
+                    <button class="btn btn-green btn-sm">Aceitar</button>
+                </form>
+                <form th:action="@{/api/trainer/bookings/{id}/refuse(id=${b.id})}" method="post">
+                    <button class="btn btn-outline-danger btn-sm">Recusar</button>
+                </form>
+            </div>
+            <span class="badge" th:unless="${b.status.name() == 'PENDING'}"
+                  th:classappend="${b.status.name() == 'ACCEPTED'} ? 'text-bg-success' : 'text-bg-danger'"
+                  th:text="${b.status.name() == 'ACCEPTED'} ? 'Aceita' : 'Recusada'"></span>
+        </div>
+    </section>
+
+</main>
+
+<template id="modelo">
+    <div class="row g-2 mb-2 linha">
+        <div class="col-md-5">
+            <select class="form-select" name="exerciseId" required>
+                <option value="" disabled selected>Exercício</option>
+                <option th:each="e : ${exercises}" th:value="${e.id}" th:text="${e.name}"></option>
+            </select>
+        </div>
+        <div class="col-4 col-md-2"><input class="form-control" type="number" name="sets" min="1" max="20" placeholder="Séries" required></div>
+        <div class="col-4 col-md-2"><input class="form-control" type="number" name="reps" min="1" max="100" placeholder="Reps" required></div>
+        <div class="col-4 col-md-2"><input class="form-control" type="number" name="rest" min="0" max="600" placeholder="Desc. (s)" required></div>
+        <div class="col-md-1"><button type="button" class="btn btn-outline-danger w-100 remover" aria-label="Remover">×</button></div>
+    </div>
+</template>
+
+<script th:inline="none">
+    const linhas = document.getElementById('linhas');
+    function adicionar() { linhas.append(document.getElementById('modelo').content.cloneNode(true)); }
+    document.getElementById('addLinha').addEventListener('click', adicionar);
+    linhas.addEventListener('click', e => {
+      if (e.target.classList.contains('remover') && linhas.children.length > 1) e.target.closest('.linha').remove();
+    });
+    adicionar();
+</script>
+</body>
+</html>
