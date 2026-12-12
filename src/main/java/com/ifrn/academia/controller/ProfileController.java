@@ -1,10 +1,7 @@
 package com.ifrn.academia.controller;
 
 import com.ifrn.academia.Models.UserModel;
-import com.ifrn.academia.Repositories.OrderRepository;
-import com.ifrn.academia.Repositories.SubscriptionRepository;
-import com.ifrn.academia.Repositories.TrainerRepository;
-import com.ifrn.academia.Repositories.UserRepository;
+import com.ifrn.academia.Repositories.*;
 import com.ifrn.academia.dto.ProfileRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,12 +20,18 @@ public class ProfileController {
     private final SubscriptionRepository subscriptionRepository;
     private OrderRepository orderRepository;
     private final TrainerRepository trainerRepository;
+    private final WorkoutRepository workoutRepository;
+    private final WorkoutLogRepository logRepository;
+    private final ClassBookingRepository bookingRepository;
 
-    public ProfileController(UserRepository userRepository, SubscriptionRepository subscriptionRepository,OrderRepository orderRepository,TrainerRepository trainerRepository) {
+    public ProfileController(UserRepository userRepository, SubscriptionRepository subscriptionRepository,OrderRepository orderRepository,TrainerRepository trainerRepository, WorkoutRepository workoutRepository, WorkoutLogRepository logRepository, ClassBookingRepository bookingRepository) {
         this.userRepository = userRepository;
         this.subscriptionRepository = subscriptionRepository;
         this.orderRepository = orderRepository;
         this.trainerRepository = trainerRepository;
+        this.workoutRepository = workoutRepository;
+        this.logRepository = logRepository;
+        this.bookingRepository = bookingRepository;
     }
 
     @GetMapping
@@ -38,6 +41,13 @@ public class ProfileController {
                 .findFirstByUserEmailOrderByIdDesc(principal.getName()).orElse(null));
         model.addAttribute("orders", orderRepository.findByUserEmailOrderByIdDesc(principal.getName()));
         model.addAttribute("trainer", trainerRepository.findByUserEmail(principal.getName()).orElse(null));
+
+        model.addAttribute("workouts", workoutRepository.findByStudentEmailOrderByIdDesc(principal.getName()));
+
+        model.addAttribute("logs", logRepository.findByStudentEmailOrderByCompletedAtDesc(principal.getName()));
+
+        model.addAttribute("bookings", bookingRepository.findByStudentEmailOrderByScheduledAtDesc(principal.getName()));
+
         return "profile";
     }
 

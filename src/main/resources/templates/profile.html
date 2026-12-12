@@ -48,7 +48,7 @@
 <main class="container py-4 py-lg-5" style="max-width: 860px">
     <div class="d-flex align-items-center gap-3 mb-4">
         <div class="avatar flex-shrink-0" th:text="${#strings.toUpperCase(#strings.substring(user.name, 0, 1))}"></div>
-                <div>
+        <div>
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <h1 class="h3 fw-bold mb-0" th:text="${user.name}"></h1>
                 <span class="badge bg-success text-dark"
@@ -68,6 +68,7 @@
         <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#plano" type="button">Plano</button></li>
         <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pedidos" type="button">Pedidos</button></li>
         <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#treinos" type="button">Treinos</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#aulas" type="button">Aulas</button></li>
     </ul>
 
     <div class="tab-content card-gf p-4">
@@ -119,21 +120,55 @@
         </div>
 
         <div class="tab-pane fade" id="pedidos">
-    <p class="text-secondary mb-0" th:if="${#lists.isEmpty(orders)}">Nenhum pedido registrado ainda.</p>
+            <p class="text-secondary mb-0" th:if="${#lists.isEmpty(orders)}">Nenhum pedido registrado ainda.</p>
 
-    <div class="border-bottom border-secondary-subtle py-3" th:each="o : ${orders}">
-        <div class="d-flex justify-content-between">
-            <strong th:text="'Pedido #' + ${o.id}"></strong>
-            <span class="badge"
-                  th:classappend="${o.status.name() == 'PAID'} ? 'text-bg-success' : (${o.status.name() == 'CANCELED'} ? 'text-bg-danger' : 'text-bg-warning')"
-                  th:text="${o.status.name() == 'PAID'} ? 'Pago' : (${o.status.name() == 'CANCELED'} ? 'Cancelado' : 'Pendente')"></span>
+            <div class="border-bottom border-secondary-subtle py-3" th:each="o : ${orders}">
+                <div class="d-flex justify-content-between">
+                    <strong th:text="'Pedido #' + ${o.id}"></strong>
+                    <span class="badge"
+                          th:classappend="${o.status.name() == 'PAID'} ? 'text-bg-success' : (${o.status.name() == 'CANCELED'} ? 'text-bg-danger' : 'text-bg-warning')"
+                          th:text="${o.status.name() == 'PAID'} ? 'Pago' : (${o.status.name() == 'CANCELED'} ? 'Cancelado' : 'Pendente')"></span>
+                </div>
+                <div class="small text-secondary" th:each="i : ${o.items}"
+                     th:text="${i.quantity + '× ' + i.product.name}"></div>
+                <div class="text-green fw-bold"
+                     th:text="${'R$ ' + #numbers.formatDecimal(o.totalValue, 1, 'POINT', 2, 'COMMA')}"></div>
+            </div>
         </div>
-        <div class="small text-secondary" th:each="i : ${o.items}"
-             th:text="${i.quantity + '× ' + i.product.name}"></div>
-        <div class="text-green fw-bold"
-             th:text="${'R$ ' + #numbers.formatDecimal(o.totalValue, 1, 'POINT', 2, 'COMMA')}"></div>
+
+        <div class="tab-pane fade" id="treinos">
+            <p class="text-secondary mb-0" th:if="${#lists.isEmpty(workouts)}">Nenhum treino cadastrado ainda.</p>
+            <div class="border-bottom border-secondary-subtle py-3" th:each="w : ${workouts}">
+                <strong th:text="${w.name}"></strong>
+                <span class="text-secondary" th:text="'· com ' + ${w.trainer.user.name}"></span>
+                <div class="small text-secondary" th:if="${w.notes != null and !w.notes.isBlank()}" th:text="${w.notes}"></div>
+                <ol class="mb-0 mt-2">
+                    <li th:each="e : ${w.exercises}"
+                        th:text="${e.exercise.name + ' – ' + e.sets + ' x ' + e.reps + ' (descanso ' + e.restSeconds + 's)'}"></li>
+                </ol>
+                <form class="d-flex gap-2 mt-2" th:action="@{/api/user/workouts/{id}/done(id=${w.id})}" method="post">
+                    <input class="form-control form-control-sm" name="notes" maxlength="500" placeholder="Observação (opcional)">
+                    <button class="btn btn-green btn-sm text-nowrap">Marcar como feito</button>
+                </form>
+            </div>
+            <h3 class="h6 text-green mt-4" th:unless="${#lists.isEmpty(logs)}">Treinos concluídos</h3>
+            <div class="small text-secondary border-bottom border-secondary-subtle py-2" th:each="l : ${logs}"
+                 th:text="${#temporals.format(l.completedAt, 'dd/MM/yyyy HH:mm') + ' – ' + l.workout.name + (l.notes != null ? ' · ' + l.notes : '')}"></div>
+        </div>
+
+        <div class="tab-pane fade" id="aulas">
+            <p class="text-secondary mb-0" th:if="${#lists.isEmpty(bookings)}">Você ainda não pediu nenhuma aula.</p>
+            <div class="d-flex justify-content-between border-bottom border-secondary-subtle py-2" th:each="b : ${bookings}">
+                <div>
+                    <strong th:text="${b.trainer.user.name}"></strong>
+                    <div class="small text-secondary" th:text="${#temporals.format(b.scheduledAt, 'dd/MM/yyyy HH:mm')}"></div>
+                </div>
+                <span class="badge align-self-center"
+                      th:classappend="${b.status.name() == 'ACCEPTED'} ? 'text-bg-success' : (${b.status.name() == 'REFUSED'} ? 'text-bg-danger' : 'text-bg-warning')"
+                      th:text="${b.status.name() == 'ACCEPTED'} ? 'Aceita' : (${b.status.name() == 'REFUSED'} ? 'Recusada' : 'Aguardando')"></span>
+            </div>
+        </div>
     </div>
-</div>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
