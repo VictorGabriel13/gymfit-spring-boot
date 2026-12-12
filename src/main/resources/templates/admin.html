@@ -31,6 +31,21 @@
     <h1 class="h3 fw-bold mb-4">Área do administrador</h1>
     <div class="alert alert-info py-2" th:if="${message}" th:text="${message}"></div>
 
+        <div class="row g-3 mb-4">
+        <div class="col-6">
+            <div class="card-gf p-3 text-center">
+                <div class="display-6 text-green" th:text="${newStudents}"></div>
+                <div class="small text-secondary">Novos alunos nos últimos 7 dias</div>
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="card-gf p-3 text-center">
+                <div class="display-6 text-green" th:text="${totalStudents}"></div>
+                <div class="small text-secondary">Alunos cadastrados</div>
+            </div>
+        </div>
+    </div>
+
     <section class="card-gf p-4 mb-4">
         <h2 class="h5 text-green">Assinaturas pendentes</h2>
         <p class="text-secondary mb-0" th:if="${#lists.isEmpty(subscriptions)}">Nada pendente.</p>
@@ -65,6 +80,66 @@
                     <button class="btn btn-outline-danger btn-sm">Cancelar</button>
                 </form>
             </div>
+        </div>
+    </section>
+        <section class="card-gf p-4 mt-4">
+        <h2 class="h5 text-green">Produtos: estoque e vendas</h2>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Vendidos</th><th>Estoque</th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${products}">
+                    <td th:text="${p.name}"></td>
+                    <td th:text="${p.type.name() == 'SUPPLEMENT'} ? 'Suplemento' : (${p.type.name() == 'CLOTHING'} ? 'Roupa' : 'Acessório')"></td>
+                    <td th:text="${'R$ ' + #numbers.formatDecimal(p.price, 1, 'POINT', 2, 'COMMA')}"></td>
+                    <td th:text="${sold[p.id] ?: 0}"></td>
+                    <td>
+                        <form class="d-flex gap-2 align-items-center" th:action="@{/api/admin/products/{id}/stock(id=${p.id})}" method="post">
+                            <input class="form-control form-control-sm" style="width: 90px" type="number" name="stock" min="0" th:value="${p.stock}" required>
+                            <button class="btn btn-outline-info btn-sm">Salvar</button>
+                            <span class="badge text-bg-danger" th:if="${p.stock <= 5}">Baixo</span>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+        <section class="card-gf p-4 mt-4">
+        <h2 class="h5 text-green">Usuários e cargos</h2>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Nome</th><th>Cargo</th><th>Ação</th></tr></thead>
+                <tbody>
+                <tr th:each="u : ${users}">
+                    <td>
+                        <div th:text="${u.name}"></div>
+                        <div class="small text-secondary" th:text="${u.email}"></div>
+                    </td>
+                    <td th:text="${u.role.name() == 'ADMIN'} ? 'Administrador' : (${u.role.name() == 'TRAINER'} ? 'Personal' : 'Aluno')"></td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-2" th:if="${u.role.name() == 'STUDENT'}">
+                            <form class="d-flex gap-1" th:action="@{/api/admin/users/{id}/trainer(id=${u.id})}" method="post">
+                                <input class="form-control form-control-sm" name="specialty" placeholder="Especialidade" maxlength="100" required>
+                                <input class="form-control form-control-sm" style="width: 80px" type="number" name="years" min="0" max="60" placeholder="Anos" required>
+                                <button class="btn btn-outline-info btn-sm text-nowrap">Tornar personal</button>
+                            </form>
+                            <form th:action="@{/api/admin/users/{id}/admin(id=${u.id})}" method="post">
+                                <button class="btn btn-outline-warning btn-sm text-nowrap">Tornar admin</button>
+                            </form>
+                        </div>
+                        <form th:if="${u.role.name() == 'ADMIN' and u.email != currentEmail}"
+                              th:action="@{/api/admin/users/{id}/student(id=${u.id})}" method="post">
+                            <button class="btn btn-outline-danger btn-sm text-nowrap">Voltar a aluno</button>
+                        </form>
+                        <form th:if="${u.role.name() == 'TRAINER'}"
+                        th:action="@{/api/admin/users/{id}/demote-trainer(id=${u.id})}" method="post">
+                        <button class="btn btn-outline-danger btn-sm text-nowrap">Remover de personal</button>
+                    </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
         </div>
     </section>
 </main>
