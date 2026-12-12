@@ -119,6 +119,9 @@
                 <a sec:authorize="hasRole('ADMIN')" class="btn btn-green btn-sm px-3" th:href="@{/api/admin}">
                     <i class="bi bi-shield-lock me-1"></i>Admin
                 </a>
+                <a sec:authorize="hasRole('TRAINER')" class="btn btn-green btn-sm px-3" th:href="@{/api/trainer}">
+                    <i class="bi bi-clipboard-check me-1"></i>Personal
+                </a>
                 <!-- Só aparece para quem está logado (logout precisa ser POST com token CSRF) -->
                 <th:block sec:authorize="isAuthenticated()">
                     <form th:action="@{/logout}" method="post" class="d-inline">
@@ -225,29 +228,26 @@
 </section>
 
 <!-- PERSONAIS -->
+<!-- PERSONAIS -->
 <section id="personais" class="page-section">
     <div class="container">
         <h2 class="section-title">Personais</h2>
         <p class="section-sub mb-5">Profissionais qualificados para acompanhar sua evolução.</p>
         <div class="row g-4">
-            <div class="col-md-4"><div class="card-gf p-4 text-center">
-                <div class="avatar mx-auto mb-3">RM</div><h5 class="mb-1">Rafael Moura</h5>
-                <p class="text-green small mb-2">Hipertrofia e força</p>
-                <p class="text-secondary small">CREF ativo · 8 anos de experiência</p>
-                <button class="btn btn-outline-light-gf btn-sm btn-agendar" data-nome="Rafael Moura">Agendar aula</button>
-            </div></div>
-            <div class="col-md-4"><div class="card-gf p-4 text-center">
-                <div class="avatar mx-auto mb-3">CL</div><h5 class="mb-1">Camila Lopes</h5>
-                <p class="text-green small mb-2">Emagrecimento e funcional</p>
-                <p class="text-secondary small">CREF ativo · 6 anos de experiência</p>
-                <button class="btn btn-outline-light-gf btn-sm btn-agendar" data-nome="Camila Lopes">Agendar aula</button>
-            </div></div>
-            <div class="col-md-4"><div class="card-gf p-4 text-center">
-                <div class="avatar mx-auto mb-3">TS</div><h5 class="mb-1">Thiago Souza</h5>
-                <p class="text-green small mb-2">Reabilitação e mobilidade</p>
-                <p class="text-secondary small">CREF ativo · 10 anos de experiência</p>
-                <button class="btn btn-outline-light-gf btn-sm btn-agendar" data-nome="Thiago Souza">Agendar aula</button>
-            </div></div>
+            <p class="text-secondary" th:if="${#lists.isEmpty(trainers)}">Nenhum personal disponível no momento.</p>
+            <div class="col-md-4" th:each="t : ${trainers}">
+                <div class="card-gf p-4 text-center">
+                    <div class="avatar mx-auto mb-3"
+                         th:text="${#strings.toUpperCase(#strings.substring(t.user.name, 0, 1))}"></div>
+                    <h5 class="mb-1" th:text="${t.user.name}"></h5>
+                    <p class="text-green small mb-2" th:text="${t.specialty}"></p>
+                    <p class="text-secondary small" th:text="${t.yearsOfExperience + ' anos de experiência'}"></p>
+                    <button sec:authorize="isAuthenticated()" type="button" class="btn btn-outline-light-gf btn-sm btn-agendar"
+                            th:data-id="${t.id}" th:data-nome="${t.user.name}">Agendar aula</button>
+                    <a sec:authorize="!isAuthenticated()" class="btn btn-outline-light-gf btn-sm"
+                    th:href="@{/api/user/login}">Entrar para agendar</a>
+                </div>
+            </div>
         </div>
     </div>
 </section>
@@ -324,6 +324,25 @@
                 <div class="mb-3"><label class="form-label" for="pPagamento">Forma de pagamento</label>
                     <select class="form-select" id="pPagamento"><option>Cartão de crédito</option><option>Pix</option><option>Boleto</option></select></div>
                 <button class="btn btn-green w-100" type="submit">Confirmar assinatura</button>
+            </form>
+        </div>
+    </div></div>
+</div>
+
+<!-- MODAL AULA -->
+<div class="modal fade" id="modalAula" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+        <div class="modal-header border-0">
+            <h5 class="modal-title">Agendar aula</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+            <p>Personal: <strong class="text-green" id="aulaNome"></strong></p>
+            <form th:action="@{/api/user/bookings}" method="post">
+                <input type="hidden" name="trainerId" id="aulaTrainerId">
+                <label class="form-label" for="aulaData">Data e horário</label>
+                <input class="form-control mb-3" type="datetime-local" name="dateTime" id="aulaData" required>
+                <button class="btn btn-green w-100" type="submit">Solicitar aula</button>
             </form>
         </div>
     </div></div>
@@ -441,10 +460,12 @@ const produtos = produtosBanco.map(p => ({
     });
     atualizarCarrinho();
 
-    // Personais
+    // Personais: abre o modal para pedir a aula
     $$('.btn-agendar').forEach(b => b.addEventListener('click', () => {
-      toast('Pedido de aula com ' + b.dataset.nome + ' enviado!');
-      b.textContent = 'Solicitado'; b.disabled = true;
+      $('#aulaTrainerId').value = b.dataset.id;
+      $('#aulaNome').textContent = b.dataset.nome;
+      $('#aulaData').min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      bootstrap.Modal.getOrCreateInstance($('#modalAula')).show();
     }));
 
     // Visita
