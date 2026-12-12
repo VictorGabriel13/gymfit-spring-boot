@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Editar treino – Gym Fit</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="icon" type="image/png" th:href="@{/icon/musculo.png}">
+    <style>
+        :root { --bs-body-bg: #0a0f0d; --bs-body-font-family: "Segoe UI", system-ui, sans-serif; }
+        .brand { font-weight: 800; font-size: 1.35rem; color: #fff; text-decoration: none; }
+        .brand i, .brand span, .text-green { color: #2ee59d; }
+        .card-gf { background: #121a16; border: 1px solid #22302a; border-radius: .9rem; }
+        .btn-green, .btn-green:hover { background: #2ee59d; border-color: #2ee59d; color: #04140d; font-weight: 700; }
+        .form-control, .form-select { background: #0d1411; border-color: #22302a; }
+    </style>
+</head>
+<body>
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a class="brand" th:href="@{/home}"><i class="bi bi-lightning-charge-fill"></i> GYM <span>FIT</span></a>
+        <a class="btn btn-outline-secondary btn-sm" th:href="@{/api/trainer}"><i class="bi bi-arrow-left"></i> Voltar</a>
+    </div>
+    <h1 class="h3 fw-bold mb-1">Editar treino</h1>
+    <p class="text-secondary" th:text="'Aluno: ' + ${workout.student.name}"></p>
+    <div class="alert alert-danger py-2" th:if="${error}" th:text="${error}"></div>
+
+    <section class="card-gf p-4">
+        <form th:action="@{/api/trainer/workouts/{id}(id=${workout.id})}" method="post">
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="name">Nome do treino</label>
+                    <input class="form-control" id="name" name="name" th:value="${workout.name}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="notes">Observações</label>
+                    <input class="form-control" id="notes" name="notes" th:value="${workout.notes}" maxlength="500">
+                </div>
+            </div>
+
+            <div id="linhas">
+                <div class="row g-2 mb-2 linha" th:each="we : ${workout.exercises}">
+                    <div class="col-md-5">
+                        <select class="form-select" name="exerciseId" required>
+                            <option th:each="e : ${exercises}" th:value="${e.id}" th:text="${e.name}"
+                                    th:selected="${e.id == we.exercise.id}"></option>
+                        </select>
+                    </div>
+                    <div class="col-4 col-md-2"><input class="form-control" type="number" name="sets" min="1" max="20" th:value="${we.sets}" required></div>
+                    <div class="col-4 col-md-2"><input class="form-control" type="number" name="reps" min="1" max="100" th:value="${we.reps}" required></div>
+                    <div class="col-4 col-md-2"><input class="form-control" type="number" name="rest" min="0" max="600" th:value="${we.restSeconds}" required></div>
+                    <div class="col-md-1"><button type="button" class="btn btn-outline-danger w-100 remover" aria-label="Remover">×</button></div>
+                </div>
+            </div>
+            <button type="button" class="btn btn-outline-secondary btn-sm mt-2" id="addLinha"><i class="bi bi-plus"></i> Exercício</button>
+            <div><button class="btn btn-green mt-4" type="submit">Salvar alterações</button></div>
+        </form>
+    </section>
+</main>
+
+<template id="modelo">
+    <div class="row g-2 mb-2 linha">
+        <div class="col-md-5">
+            <select class="form-select" name="exerciseId" required>
+                <option value="" disabled selected>Exercício</option>
+                <option th:each="e : ${exercises}" th:value="${e.id}" th:text="${e.name}"></option>
+            </select>
+        </div>
+        <div class="col-4 col-md-2"><input class="form-control" type="number" name="sets" min="1" max="20" placeholder="Séries" required></div>
+        <div class="col-4 col-md-2"><input class="form-control" type="number" name="reps" min="1" max="100" placeholder="Reps" required></div>
+        <div class="col-4 col-md-2"><input class="form-control" type="number" name="rest" min="0" max="600" placeholder="Desc. (s)" required></div>
+        <div class="col-md-1"><button type="button" class="btn btn-outline-danger w-100 remover" aria-label="Remover">×</button></div>
+    </div>
+</template>
+
+<script th:inline="none">
+    const linhas = document.getElementById('linhas');
+    document.getElementById('addLinha').addEventListener('click', () =>
+      linhas.append(document.getElementById('modelo').content.cloneNode(true)));
+    linhas.addEventListener('click', e => {
+      if (e.target.classList.contains('remover') && linhas.children.length > 1) e.target.closest('.linha').remove();
+    });
+</script>
+</body>
+</html>
