@@ -55,6 +55,7 @@
         <form id="formPedido" class="row g-4" th:action="@{/api/user/finalizar/pedido}" method="post">
             <input type="hidden" name="cart" id="cart">
             <input type="hidden" name="address" id="address">
+            <input type="hidden" name="coupon" id="couponCode">
             <div class="col-lg-8">
                 <div class="card-gf p-4 mb-4">
                     <h2 class="h5 mb-3">Endereço</h2>
@@ -83,6 +84,11 @@
                 <div class="card-gf p-4">
                     <h2 class="h5 mb-3">Resumo</h2>
                     <div id="itens"></div>
+                    <div class="input-group input-group-sm mb-1">
+                        <input class="form-control" id="coupon" placeholder="Cupom" maxlength="20">
+                        <button type="button" class="btn btn-outline-info" id="aplicarCupom">Aplicar</button>
+                    </div>
+                    <div class="small text-green mb-2" id="cupomMsg"></div>
                     <div class="d-flex justify-content-between border-top border-secondary-subtle pt-3 mt-2">
                         <strong>Total</strong><strong class="text-green" id="total"></strong>
                     </div>
@@ -105,20 +111,63 @@
       const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
       const itens = produtos.filter(p => carrinho[p.id] > 0);
       const form = document.getElementById('formPedido');
+      let cupom = null;
 
       if (!itens.length) {
         form.classList.add('d-none');
         document.getElementById('vazio').classList.remove('d-none');
       }
-      let total = 0;
-      itens.forEach(p => {
-        total += p.price * carrinho[p.id];
-        const linha = document.createElement('div');
-        linha.className = 'd-flex justify-content-between small py-1';
-        linha.append(carrinho[p.id] + '× ' + p.name, brl(p.price * carrinho[p.id]));
-        document.getElementById('itens').append(linha);
+
+      // preço com a promoção do produto e, se houver, o desconto do cupom (só para mostrar)
+      function preco(p) {
+        const base = Math.round(p.price * (100 - (p.promoPercent || 0))) / 100;
+        const vale = cupom && (cupom.productId === 0 || cupom.productId === p.id);
+        return vale ? base * (100 - cupom.percent) / 100 : base;
+      }
+
+      function desenhar() {
+        const lista = document.getElementById('itens');
+        lista.innerHTML = '';
+        let total = 0;
+        itens.forEach(p => {
+          const sub = preco(p) * carrinho[p.id];
+          total += sub;
+          const linha = document.createElement('div');
+          linha.className = 'd-flex justify-content-between small py-1';
+          const nome = document.createElement('span');
+          nome.textContent = carrinho[p.id] + '× ' + p.name;
+          const valor = document.createElement('span');
+          valor.textContent = brl(sub);
+          linha.append(nome, valor);
+          lista.append(linha);
+        });
+        document.getElementById('total').textContent = brl(total);
+      }
+      desenhar();
+
+      async function aplicar() {
+        const code = document.getElementById('coupon').value.trim();
+        const msg = document.getElementById('cupomMsg');
+        cupom = null;
+        document.getElementById('couponCode').value = '';
+        msg.textContent = '';
+        if (code) {
+          const r = await fetch('/api/user/finalizar/pedido/coupon?code=' + encodeURIComponent(code));
+          const d = await r.json();
+          if (d.valid && itens.some(p => d.productId === 0 || d.productId === p.id)) {
+            cupom = { percent: d.percent, productId: d.productId };
+            document.getElementById('couponCode').value = code;
+            msg.textContent = 'Cupom aplicado: -' + d.percent + '%';
+          } else {
+            msg.textContent = 'Cupom inválido ou não vale para estes produtos.';
+          }
+        }
+        desenhar();
+      }
+      document.getElementById('aplicarCupom').addEventListener('click', aplicar);
+      document.getElementById('coupon').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); aplicar(); }
       });
-      document.getElementById('total').textContent = brl(total);
 
       form.addEventListener('submit', () => {
         document.getElementById('cart').value = itens.map(p => p.id + ':' + carrinho[p.id]).join(',');
