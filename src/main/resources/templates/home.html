@@ -312,17 +312,15 @@
 <!-- MODAL PLANO -->
 <div class="modal fade" id="modalPlano" tabindex="-1" aria-labelledby="tPlano" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
-        <div class="modal-header border-0"><h5 class="modal-title" id="tPlano">Confirmar plano</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+        <div class="modal-header border-0">
+            <h5 class="modal-title" id="tPlano">Confirmar plano</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
         <div class="modal-body">
             <p>Você escolheu o plano <strong class="text-green" id="planoNome"></strong> por <strong id="planoPreco"></strong>.</p>
             <form th:action="@{/api/user/subscribe}" method="post">
                 <input type="hidden" name="planId" id="planoId">
                 <p class="small text-secondary">O pagamento é feito na recepção.</p>
-                <button class="btn btn-green w-100" type="submit">Confirmar assinatura</button>
-            </form>
-                <div class="mb-3"><label class="form-label" for="pNome">Nome</label><input type="text" class="form-control" id="pNome" required><div class="invalid-feedback">Informe seu nome.</div></div>
-                <div class="mb-3"><label class="form-label" for="pPagamento">Forma de pagamento</label>
-                    <select class="form-select" id="pPagamento"><option>Cartão de crédito</option><option>Pix</option><option>Boleto</option></select></div>
                 <button class="btn btn-green w-100" type="submit">Confirmar assinatura</button>
             </form>
         </div>
@@ -393,14 +391,34 @@
       $('#planoId').value = b.dataset.id;
       bootstrap.Modal.getOrCreateInstance($('#modalPlano')).show();
     }));
-    const categorias = { SUPPLEMENT: 'suplementos', CLOTHING: 'roupas', ACCESSORY: 'acessorios' };
-const icones = { SUPPLEMENT: 'bi-capsule', CLOTHING: 'bi-person-standing', ACCESSORY: 'bi-droplet' };
-const produtos = produtosBanco.map(p => ({
-  id: p.id, nome: p.name, preco: p.price, cat: categorias[p.type], icone: icones[p.type]
-}));
+        const categorias = { SUPPLEMENT: 'suplementos', CLOTHING: 'roupas', ACCESSORY: 'acessorios' };
+    const icones = { SUPPLEMENT: 'bi-capsule', CLOTHING: 'bi-person-standing', ACCESSORY: 'bi-droplet' };
+    // o preço com promoção é calculado aqui só para mostrar; quem cobra é o servidor
+    const produtos = produtosBanco.map(p => {
+      const desconto = p.promoPercent || 0;
+      const preco = Math.round(p.price * (100 - desconto)) / 100;
+      return { id: p.id, nome: p.name, preco, original: p.price, desconto,
+               cat: categorias[p.type], icone: icones[p.type] };
+    });
+
     // Carrinho salvo no navegador, para a página "Finalizar Pedido" conseguir lê-lo
     let carrinho = {};
     try { carrinho = JSON.parse(localStorage.getItem('gf_carrinho')) || {}; } catch { carrinho = {}; }
+    function renderProdutos(filtro = 'todos') {
+      $('#listaProdutos').innerHTML = produtos
+        .filter(p => filtro === 'todos' || p.cat === filtro)
+        .map(p => `
+          <div class="col-6 col-md-3">
+            <div class="card-gf p-3 text-center d-flex flex-column">
+              <i class="bi ${p.icone} product-icon my-3"></i>
+              <h6 class="mb-1">${p.nome}</h6>
+              <div class="fw-bold mb-3">${p.desconto
+                ? `<small class="text-secondary text-decoration-line-through me-1">${brl(p.original)}</small><span class="text-green">${brl(p.preco)}</span> <span class="badge bg-success text-dark">-${p.desconto}%</span>`
+                : brl(p.preco)}</div>
+              <button class="btn btn-green btn-sm mt-auto" data-add="${p.id}">Adicionar</button>
+            </div>
+          </div>`).join('');
+    }
     function renderProdutos(filtro = 'todos') {
       $('#listaProdutos').innerHTML = produtos
         .filter(p => filtro === 'todos' || p.cat === filtro)
