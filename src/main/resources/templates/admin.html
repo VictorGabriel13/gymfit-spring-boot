@@ -31,7 +31,7 @@
     <h1 class="h3 fw-bold mb-4">Área do administrador</h1>
     <div class="alert alert-info py-2" th:if="${message}" th:text="${message}"></div>
 
-        <div class="row g-3 mb-4">
+    <div class="row g-3 mb-4">
         <div class="col-6">
             <div class="card-gf p-3 text-center">
                 <div class="display-6 text-green" th:text="${newStudents}"></div>
@@ -70,6 +70,7 @@
                 <strong th:text="'#' + ${o.id} + ' · ' + ${o.user.name}"></strong>
                 <div class="small text-secondary" th:each="i : ${o.items}" th:text="${i.quantity + '× ' + i.product.name}"></div>
                 <div class="small text-secondary" th:text="${o.address}"></div>
+                <div class="small text-green" th:if="${o.couponCode != null}" th:text="'Cupom: ' + ${o.couponCode}"></div>
                 <div class="fw-bold" th:text="${'R$ ' + #numbers.formatDecimal(o.totalValue, 1, 'POINT', 2, 'COMMA')}"></div>
             </div>
             <div class="d-flex gap-2">
@@ -82,11 +83,14 @@
             </div>
         </div>
     </section>
-        <section class="card-gf p-4 mt-4">
-        <h2 class="h5 text-green">Produtos: estoque e vendas</h2>
+
+    <section class="card-gf p-4 mt-4">
+        <h2 class="h5 text-green">Produtos: estoque, vendas e promoção</h2>
         <div class="table-responsive">
             <table class="table align-middle mb-0">
-                <thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Vendidos</th><th>Estoque</th></tr></thead>
+                <thead>
+                <tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Vendidos</th><th>Estoque</th><th>Promoção</th></tr>
+                </thead>
                 <tbody>
                 <tr th:each="p : ${products}">
                     <td th:text="${p.name}"></td>
@@ -100,12 +104,20 @@
                             <span class="badge text-bg-danger" th:if="${p.stock <= 5}">Baixo</span>
                         </form>
                     </td>
+                    <td>
+                        <form class="d-flex gap-2" th:action="@{/api/admin/products/{id}/promo(id=${p.id})}" method="post">
+                            <input class="form-control form-control-sm" style="width: 80px" type="number" name="percent" min="0" max="90"
+                                   th:value="${p.promoPercent != null ? p.promoPercent : 0}" required>
+                            <button class="btn btn-outline-info btn-sm">Aplicar</button>
+                        </form>
+                    </td>
                 </tr>
                 </tbody>
             </table>
         </div>
     </section>
-        <section class="card-gf p-4 mt-4">
+
+    <section class="card-gf p-4 mt-4">
         <h2 class="h5 text-green">Usuários e cargos</h2>
         <div class="table-responsive">
             <table class="table align-middle mb-0">
@@ -133,13 +145,56 @@
                             <button class="btn btn-outline-danger btn-sm text-nowrap">Voltar a aluno</button>
                         </form>
                         <form th:if="${u.role.name() == 'TRAINER'}"
-                        th:action="@{/api/admin/users/{id}/demote-trainer(id=${u.id})}" method="post">
-                        <button class="btn btn-outline-danger btn-sm text-nowrap">Remover de personal</button>
-                    </form>
+                              th:action="@{/api/admin/users/{id}/demote-trainer(id=${u.id})}" method="post">
+                            <button class="btn btn-outline-danger btn-sm text-nowrap">Remover de personal</button>
+                        </form>
                     </td>
                 </tr>
                 </tbody>
             </table>
+        </div>
+    </section>
+
+    <section class="card-gf p-4 mt-4">
+        <h2 class="h5 text-green">Horas dos personais</h2>
+        <p class="small text-secondary">Cada aula aceita conta como 1 hora.</p>
+        <p class="text-secondary mb-0" th:if="${#lists.isEmpty(trainerList)}">Nenhum personal cadastrado.</p>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(trainerList)}">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Personal</th><th>Horas realizadas</th><th>Aulas futuras</th></tr></thead>
+                <tbody>
+                <tr th:each="t : ${trainerList}">
+                    <td th:text="${t.user.name}"></td>
+                    <td th:text="${(doneClasses[t.id] ?: 0) + ' h'}"></td>
+                    <td th:text="${upcomingClasses[t.id] ?: 0}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card-gf p-4 mt-4">
+        <h2 class="h5 text-green">Cupons de desconto</h2>
+        <p class="small text-secondary">O aluno digita o código ao finalizar o pedido.</p>
+        <form class="d-flex flex-wrap gap-2 mb-3" th:action="@{/api/admin/coupons}" method="post">
+            <input class="form-control form-control-sm" style="width: 160px" name="code" placeholder="Código (ex.: NATAL10)" maxlength="20" required>
+            <input class="form-control form-control-sm" style="width: 110px" type="number" name="percent" min="1" max="90" placeholder="Desconto %" required>
+            <select class="form-select form-select-sm" style="width: 200px" name="productId">
+                <option value="">Todos os produtos</option>
+                <option th:each="p : ${products}" th:value="${p.id}" th:text="${p.name}"></option>
+            </select>
+            <button class="btn btn-green btn-sm">Criar cupom</button>
+        </form>
+        <p class="text-secondary mb-0" th:if="${#lists.isEmpty(coupons)}">Nenhum cupom criado.</p>
+        <div class="d-flex justify-content-between align-items-center border-bottom border-secondary-subtle py-2" th:each="c : ${coupons}">
+            <span>
+                <strong th:text="${c.code}"></strong>
+                <span class="text-secondary"
+                      th:text="${'· ' + c.discountPercent + '% · ' + (c.product != null ? c.product.name : 'todos os produtos')}"></span>
+            </span>
+            <form th:action="@{/api/admin/coupons/{id}/delete(id=${c.id})}" method="post">
+                <button class="btn btn-outline-danger btn-sm">Remover</button>
+            </form>
         </div>
     </section>
 </main>

@@ -11,4 +11,6 @@ public interface ClassBookingRepository extends JpaRepository<ClassBookingModel,
     List<ClassBookingModel> findByStudentEmailOrderByScheduledAtDesc(String email);
     List<ClassBookingModel> findByTrainerUserEmailOrderByScheduledAtAsc(String email);
     boolean existsByTrainerIdAndScheduledAtAndStatus(Long trainerId, LocalDateTime scheduledAt, BookingStatus status);
+    long countByTrainerIdAndStatusAndScheduledAtBefore(Long trainerId, BookingStatus status, LocalDateTime date);
+    long countByTrainerIdAndStatusAndScheduledAtAfter(Long trainerId, BookingStatus status, LocalDateTime date);
 }
