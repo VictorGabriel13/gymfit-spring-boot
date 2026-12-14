@@ -14,6 +14,7 @@
         .card-gf { background: #121a16; border: 1px solid #22302a; border-radius: .9rem; }
         .btn-green, .btn-green:hover { background: #2ee59d; border-color: #2ee59d; color: #04140d; font-weight: 700; }
         .form-control, .form-select { background: #0d1411; border-color: #22302a; }
+        .mini { width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; object-fit: cover; display: inline-grid; place-items: center; background: #2ee59d; color: #04140d; font-weight: 800; }
     </style>
 </head>
 <body>
@@ -37,7 +38,13 @@
                 <thead><tr><th>Nome</th><th>Objetivo</th><th>Plano</th></tr></thead>
                 <tbody>
                 <tr th:each="s : ${students}">
-                    <td th:text="${s.name}"></td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <img th:if="${s.photoPath != null}" th:src="@{${s.photoPath}}" class="mini" alt="">
+                            <span th:if="${s.photoPath == null}" class="mini" th:text="${#strings.toUpperCase(#strings.substring(s.name, 0, 1))}"></span>
+                            <span th:text="${s.name}"></span>
+                        </div>
+                    </td>
                     <td th:text="${s.goal == null} ? '—'
                     : (${s.goal.name() == 'HYPERTROPHY'} ? 'Ganho de massa muscular'
                     : (${s.goal.name() == 'WEIGHT_LOSS'} ? 'Emagrecimento'
@@ -95,7 +102,7 @@
         </div>
     </section>
 
-        <section class="card-gf p-4 mt-4">
+    <section class="card-gf p-4 mt-4">
         <h2 class="h5 text-green">Histórico de treinos concluídos</h2>
         <p class="text-secondary mb-0" th:if="${#lists.isEmpty(logs)}">Nenhum treino concluído ainda.</p>
         <div class="table-responsive" th:unless="${#lists.isEmpty(logs)}">
@@ -113,14 +120,18 @@
         </div>
     </section>
 
-        <section class="card-gf p-4 mt-4">
+    <section class="card-gf p-4 mt-4">
         <h2 class="h5 text-green">Aulas agendadas</h2>
         <p class="text-secondary mb-0" th:if="${#lists.isEmpty(bookings)}">Nenhum pedido de aula.</p>
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom border-secondary-subtle py-3"
              th:each="b : ${bookings}">
-            <div>
-                <strong th:text="${b.student.name}"></strong>
-                <div class="small text-secondary" th:text="${#temporals.format(b.scheduledAt, 'dd/MM/yyyy HH:mm')}"></div>
+            <div class="d-flex align-items-center gap-2">
+                <img th:if="${b.student.photoPath != null}" th:src="@{${b.student.photoPath}}" class="mini" alt="">
+                <span th:if="${b.student.photoPath == null}" class="mini" th:text="${#strings.toUpperCase(#strings.substring(b.student.name, 0, 1))}"></span>
+                <div>
+                    <strong th:text="${b.student.name}"></strong>
+                    <div class="small text-secondary" th:text="${#temporals.format(b.scheduledAt, 'dd/MM/yyyy HH:mm')}"></div>
+                </div>
             </div>
             <div class="d-flex gap-2 align-items-center" th:if="${b.status.name() == 'PENDING'}">
                 <form th:action="@{/api/trainer/bookings/{id}/accept(id=${b.id})}" method="post">
@@ -135,7 +146,6 @@
                   th:text="${b.status.name() == 'ACCEPTED'} ? 'Aceita' : 'Recusada'"></span>
         </div>
     </section>
-
 </main>
 
 <template id="modelo">

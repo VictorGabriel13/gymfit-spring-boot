@@ -23,7 +23,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // públicas
                         .requestMatchers("/", "/home", "/error", "/api/user/login", "/api/user/register",
-                                "/icon/**", "/css/**", "/js/**", "/img/**").permitAll()
+                                "/icon/**", "/css/**", "/js/**", "/img/**", "/uploads/**").permitAll()
                         // por perfil
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/trainer/**").hasAnyRole("TRAINER", "ADMIN")

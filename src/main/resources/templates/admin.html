@@ -13,6 +13,7 @@
         .brand i, .brand span, .text-green { color: #2ee59d; }
         .card-gf { background: #121a16; border: 1px solid #22302a; border-radius: .9rem; }
         .btn-green, .btn-green:hover { background: #2ee59d; border-color: #2ee59d; color: #04140d; font-weight: 700; }
+        .mini { width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; object-fit: cover; display: inline-grid; place-items: center; background: #2ee59d; color: #04140d; font-weight: 800; }
     </style>
 </head>
 <body>
@@ -51,9 +52,13 @@
         <p class="text-secondary mb-0" th:if="${#lists.isEmpty(subscriptions)}">Nada pendente.</p>
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom border-secondary-subtle py-3"
              th:each="s : ${subscriptions}">
-            <div>
-                <strong th:text="${s.user.name}"></strong>
-                <div class="small text-secondary" th:text="${s.user.email + ' · Plano ' + s.plan.name}"></div>
+            <div class="d-flex align-items-center gap-2">
+                <img th:if="${s.user.photoPath != null}" th:src="@{${s.user.photoPath}}" class="mini" alt="">
+                <span th:if="${s.user.photoPath == null}" class="mini" th:text="${#strings.toUpperCase(#strings.substring(s.user.name, 0, 1))}"></span>
+                <div>
+                    <strong th:text="${s.user.name}"></strong>
+                    <div class="small text-secondary" th:text="${s.user.email + ' · Plano ' + s.plan.name}"></div>
+                </div>
             </div>
             <form th:action="@{/api/admin/subscriptions/{id}/confirm(id=${s.id})}" method="post">
                 <button class="btn btn-green btn-sm">Confirmar pagamento</button>
@@ -93,7 +98,17 @@
                 </thead>
                 <tbody>
                 <tr th:each="p : ${products}">
-                    <td th:text="${p.name}"></td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <img th:if="${p.imagePath != null}" th:src="@{${p.imagePath}}" class="mini" alt="">
+                            <span th:text="${p.name}"></span>
+                        </div>
+                        <form class="d-flex gap-1" th:action="@{/api/admin/products/{id}/photo(id=${p.id})}" method="post" enctype="multipart/form-data">
+                            <input class="form-control form-control-sm" style="width: 200px" type="file" name="photo" accept="image/png,image/jpeg" required
+                                   onchange="if (this.files[0] && this.files[0].size > 2097152) { alert('Máximo de 2 MB.'); this.value = ''; }">
+                            <button class="btn btn-outline-info btn-sm">Enviar</button>
+                        </form>
+                    </td>
                     <td th:text="${p.type.name() == 'SUPPLEMENT'} ? 'Suplemento' : (${p.type.name() == 'CLOTHING'} ? 'Roupa' : 'Acessório')"></td>
                     <td th:text="${'R$ ' + #numbers.formatDecimal(p.price, 1, 'POINT', 2, 'COMMA')}"></td>
                     <td th:text="${sold[p.id] ?: 0}"></td>
@@ -125,8 +140,14 @@
                 <tbody>
                 <tr th:each="u : ${users}">
                     <td>
-                        <div th:text="${u.name}"></div>
-                        <div class="small text-secondary" th:text="${u.email}"></div>
+                        <div class="d-flex align-items-center gap-2">
+                            <img th:if="${u.photoPath != null}" th:src="@{${u.photoPath}}" class="mini" alt="">
+                            <span th:if="${u.photoPath == null}" class="mini" th:text="${#strings.toUpperCase(#strings.substring(u.name, 0, 1))}"></span>
+                            <div>
+                                <div th:text="${u.name}"></div>
+                                <div class="small text-secondary" th:text="${u.email}"></div>
+                            </div>
+                        </div>
                     </td>
                     <td th:text="${u.role.name() == 'ADMIN'} ? 'Administrador' : (${u.role.name() == 'TRAINER'} ? 'Personal' : 'Aluno')"></td>
                     <td>

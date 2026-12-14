@@ -237,7 +237,9 @@
             <p class="text-secondary" th:if="${#lists.isEmpty(trainers)}">Nenhum personal disponível no momento.</p>
             <div class="col-md-4" th:each="t : ${trainers}">
                 <div class="card-gf p-4 text-center">
-                    <div class="avatar mx-auto mb-3"
+                    <img th:if="${t.user.photoPath != null}" th:src="@{${t.user.photoPath}}" th:alt="${t.user.name}"
+                         class="rounded-circle mx-auto d-block mb-3" style="width:72px;height:72px;object-fit:cover">
+                    <div th:if="${t.user.photoPath == null}" class="avatar mx-auto mb-3"
                          th:text="${#strings.toUpperCase(#strings.substring(t.user.name, 0, 1))}"></div>
                     <h5 class="mb-1" th:text="${t.user.name}"></h5>
                     <p class="text-green small mb-2" th:text="${t.specialty}"></p>
@@ -245,7 +247,7 @@
                     <button sec:authorize="isAuthenticated()" type="button" class="btn btn-outline-light-gf btn-sm btn-agendar"
                             th:data-id="${t.id}" th:data-nome="${t.user.name}">Agendar aula</button>
                     <a sec:authorize="!isAuthenticated()" class="btn btn-outline-light-gf btn-sm"
-                    th:href="@{/api/user/login}">Entrar para agendar</a>
+                       th:href="@{/api/user/login}">Entrar para agendar</a>
                 </div>
             </div>
         </div>
@@ -310,7 +312,7 @@
 </footer>
 
 <!-- MODAL PLANO -->
-<div class="modal fade" id="modalPlano" tabindex="-1" aria-labelledby="tPlano" aria-hidden="true">
+<div sec:authorize="isAuthenticated()" class="modal fade" id="modalPlano" tabindex="-1" aria-labelledby="tPlano" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
         <div class="modal-header border-0">
             <h5 class="modal-title" id="tPlano">Confirmar plano</h5>
@@ -328,7 +330,7 @@
 </div>
 
 <!-- MODAL AULA -->
-<div class="modal fade" id="modalAula" tabindex="-1" aria-hidden="true">
+<div sec:authorize="isAuthenticated()" class="modal fade" id="modalAula" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
         <div class="modal-header border-0">
             <h5 class="modal-title">Agendar aula</h5>
@@ -375,59 +377,48 @@
     const $$ = (s, el = document) => [...el.querySelectorAll(s)];
     const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     const toast = msg => { $('#toastMsg').textContent = msg; bootstrap.Toast.getOrCreateInstance($('#toast'), { delay: 3000 }).show(); };
-    const closeModal = id => bootstrap.Modal.getInstance($(id))?.hide();
     $('#ano').textContent = new Date().getFullYear();
 
-    // Validação genérica
     function validar(form) {
       form.classList.add('was-validated');
       return form.checkValidity();
     }
 
-    // Planos (a assinatura fica salva para aparecer na aba "Plano" do perfil)
+    // Planos
     $$('.btn-plano').forEach(b => b.addEventListener('click', () => {
       $('#planoNome').textContent = b.dataset.plano;
       $('#planoPreco').textContent = b.dataset.preco;
       $('#planoId').value = b.dataset.id;
       bootstrap.Modal.getOrCreateInstance($('#modalPlano')).show();
     }));
-        const categorias = { SUPPLEMENT: 'suplementos', CLOTHING: 'roupas', ACCESSORY: 'acessorios' };
+
+    // Produtos
+    const categorias = { SUPPLEMENT: 'suplementos', CLOTHING: 'roupas', ACCESSORY: 'acessorios' };
     const icones = { SUPPLEMENT: 'bi-capsule', CLOTHING: 'bi-person-standing', ACCESSORY: 'bi-droplet' };
     // o preço com promoção é calculado aqui só para mostrar; quem cobra é o servidor
     const produtos = produtosBanco.map(p => {
       const desconto = p.promoPercent || 0;
       const preco = Math.round(p.price * (100 - desconto)) / 100;
       return { id: p.id, nome: p.name, preco, original: p.price, desconto,
-               cat: categorias[p.type], icone: icones[p.type] };
+               cat: categorias[p.type], icone: icones[p.type], imagem: p.imagePath };
     });
 
-    // Carrinho salvo no navegador, para a página "Finalizar Pedido" conseguir lê-lo
     let carrinho = {};
     try { carrinho = JSON.parse(localStorage.getItem('gf_carrinho')) || {}; } catch { carrinho = {}; }
+
     function renderProdutos(filtro = 'todos') {
       $('#listaProdutos').innerHTML = produtos
         .filter(p => filtro === 'todos' || p.cat === filtro)
         .map(p => `
           <div class="col-6 col-md-3">
             <div class="card-gf p-3 text-center d-flex flex-column">
-              <i class="bi ${p.icone} product-icon my-3"></i>
+              ${p.imagem
+                ? `<img src="${p.imagem}" alt="${p.nome}" class="w-100 rounded mb-3" style="height:140px;object-fit:contain">`
+                : `<i class="bi ${p.icone} product-icon my-3"></i>`}
               <h6 class="mb-1">${p.nome}</h6>
               <div class="fw-bold mb-3">${p.desconto
                 ? `<small class="text-secondary text-decoration-line-through me-1">${brl(p.original)}</small><span class="text-green">${brl(p.preco)}</span> <span class="badge bg-success text-dark">-${p.desconto}%</span>`
                 : brl(p.preco)}</div>
-              <button class="btn btn-green btn-sm mt-auto" data-add="${p.id}">Adicionar</button>
-            </div>
-          </div>`).join('');
-    }
-    function renderProdutos(filtro = 'todos') {
-      $('#listaProdutos').innerHTML = produtos
-        .filter(p => filtro === 'todos' || p.cat === filtro)
-        .map(p => `
-          <div class="col-6 col-md-3">
-            <div class="card-gf p-3 text-center d-flex flex-column">
-              <i class="bi ${p.icone} product-icon my-3"></i>
-              <h6 class="mb-1">${p.nome}</h6>
-              <div class="fw-bold mb-3">${brl(p.preco)}</div>
               <button class="btn btn-green btn-sm mt-auto" data-add="${p.id}">Adicionar</button>
             </div>
           </div>`).join('');
@@ -444,6 +435,8 @@
       atualizarCarrinho();
       toast(produtos.find(p => p.id == id).nome + ' adicionado ao carrinho');
     });
+
+    // Carrinho
     function atualizarCarrinho() {
       localStorage.setItem('gf_carrinho', JSON.stringify(carrinho));
       const itens = Object.entries(carrinho).filter(([id, q]) => q > 0 && produtos.some(p => p.id == id));
@@ -471,7 +464,6 @@
       atualizarCarrinho();
     });
     $('#limparCarrinho').addEventListener('click', () => { Object.keys(carrinho).forEach(k => delete carrinho[k]); atualizarCarrinho(); });
-    // Leva para a página de Finalizar Pedido (o carrinho já está salvo)
     $('#finalizarCompra').addEventListener('click', () => {
       if (!Object.values(carrinho).some(q => q > 0)) return toast('Adicione produtos ao carrinho antes de finalizar.');
       window.location.href = '/api/user/finalizar/pedido';
@@ -495,7 +487,7 @@
       e.target.reset(); e.target.classList.remove('was-validated');
     });
 
-    // Link ativo no menu conforme rolagem (só links de âncora #)
+    // Link ativo no menu conforme rolagem
     const links = $$('.nav-link[href^="#"]');
     const obs = new IntersectionObserver(entries => {
       entries.forEach(en => {
@@ -507,15 +499,7 @@
     // Fecha o menu mobile ao clicar em um link
     $$('#menu .nav-link').forEach(l => l.addEventListener('click', () => bootstrap.Collapse.getInstance($('#menu'))?.hide()));
 
-    // Entrar / Cadastrar: navegam para as páginas próprias.
-    // (Quando o usuário está logado esses botões nem existem na página, então a lista fica vazia.)
-    $$('#btnEntrar, #btnCadastrar').forEach(a => a.addEventListener('click', e => {
-      e.preventDefault();
-      window.location.href = a.getAttribute('href');
-    }));
-
-    // Ao voltar pelo botão "voltar" do navegador, recarrega a página em vez de
-    // restaurar uma versão antiga em cache (evita telas/modais "presos")
+    // Ao voltar pelo botão "voltar", recarrega a página
     window.addEventListener('pageshow', e => { if (e.persisted) window.location.reload(); });
 </script>
 </body>

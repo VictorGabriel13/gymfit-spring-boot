@@ -33,6 +33,8 @@ public class UserModel {
     @Column(updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    private String photoPath;
+
     public LocalDateTime getCreatedAt() { return createdAt; }
 
     public RoleUser getRole() {
@@ -117,5 +119,15 @@ public class UserModel {
         this.subscriptions = subscriptions;
     }
 
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
 
+    public String getPhotoPath() {
+        return photoPath;
+    }
+
+    public void setPhotoPath(String photoPath) {
+        this.photoPath = photoPath;
+    }
 }

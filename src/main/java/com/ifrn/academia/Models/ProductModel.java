@@ -32,6 +32,11 @@ public class ProductModel {
 
     private Integer promoPercent;
 
+    private String imagePath;
+
+    public String getImagePath() { return imagePath; }
+    public void setImagePath(String imagePath) { this.imagePath = imagePath; }
+
     public Integer getPromoPercent() { return promoPercent; }
     public void setPromoPercent(Integer promoPercent) { this.promoPercent = promoPercent; }
 

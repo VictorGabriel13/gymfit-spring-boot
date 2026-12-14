@@ -46,8 +46,14 @@
 </nav>
 
 <main class="container py-4 py-lg-5" style="max-width: 860px">
-    <div class="d-flex align-items-center gap-3 mb-4">
-        <div class="avatar flex-shrink-0" th:text="${#strings.toUpperCase(#strings.substring(user.name, 0, 1))}"></div>
+    <div th:if="${photoSuccess}" th:text="${photoSuccess}" class="alert alert-success py-2"></div>
+    <div th:if="${photoError}" th:text="${photoError}" class="alert alert-danger py-2"></div>
+
+    <div class="d-flex align-items-center gap-3 mb-3">
+        <img th:if="${user.photoPath != null}" th:src="@{${user.photoPath}}" alt="Foto de perfil"
+             class="rounded-circle flex-shrink-0" style="width:96px;height:96px;object-fit:cover">
+        <div th:if="${user.photoPath == null}" class="avatar flex-shrink-0" style="width:96px;height:96px"
+             th:text="${#strings.toUpperCase(#strings.substring(user.name, 0, 1))}"></div>
         <div>
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <h1 class="h3 fw-bold mb-0" th:text="${user.name}"></h1>
@@ -59,6 +65,12 @@
                  th:text="${trainer.specialty + ' · ' + trainer.yearsOfExperience + ' anos de experiência'}"></div>
         </div>
     </div>
+
+    <form class="d-flex flex-wrap gap-2 mb-4" th:action="@{/api/user/profile/photo}" method="post" enctype="multipart/form-data">
+        <input type="file" name="photo" accept="image/png,image/jpeg" class="form-control form-control-sm w-auto" required
+               onchange="if (this.files[0] && this.files[0].size > 2097152) { alert('Máximo de 2 MB.'); this.value = ''; }">
+        <button type="submit" class="btn btn-green btn-sm">Salvar foto</button>
+    </form>
 
     <div class="alert alert-success py-2" th:if="${success}" th:text="${success}"></div>
     <div class="alert alert-danger py-2" th:if="${error}" th:text="${error}"></div>
@@ -110,8 +122,9 @@
                 <div class="text-secondary small">Seu plano</div>
                 <div class="h3 text-green" th:text="${subscription.plan.name}"></div>
                 <div th:text="${'R$ ' + #numbers.formatDecimal(subscription.plan.price, 1, 'POINT', 2, 'COMMA') + '/mês'}"></div>
-                <span class="badge text-bg-warning mt-2"
-                      th:text="${subscription.status.name() == 'PENDING'} ? 'Aguardando pagamento' : ${subscription.status.name()}"></span>
+                <span class="badge mt-2"
+                      th:classappend="${subscription.status.name() == 'ACTIVE'} ? 'text-bg-success' : 'text-bg-warning'"
+                      th:text="${subscription.status.name() == 'ACTIVE'} ? 'Ativo' : (${subscription.status.name() == 'PENDING'} ? 'Aguardando pagamento' : ${subscription.status.name()})"></span>
             </div>
             <div th:if="${subscription == null}">
                 <p class="text-secondary">Você ainda não tem um plano.</p>
