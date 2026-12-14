@@ -33,8 +33,15 @@ public class OrderModel {
 
     private LocalDateTime orderDate = LocalDateTime.now();
 
+    private String address;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItemModel> items = new ArrayList<>();
+
+    private String couponCode;
+
+    public String getCouponCode() { return couponCode; }
+    public void setCouponCode(String couponCode) { this.couponCode = couponCode; }
 
     public Long getId() {
         return id;
@@ -90,5 +97,13 @@ public class OrderModel {
 
     public void setItems(List<OrderItemModel> items) {
         this.items = items;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
     }
 }

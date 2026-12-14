@@ -6,194 +6,174 @@
     <title>Finalizar Pedido – Gym Fit</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="css/gymfit.css" th:href="@{/css/gymfit.css}" rel="stylesheet">
+    <link rel="icon" type="image/png" th:href="@{/icon/musculo.png}">
+    <style>
+        :root {
+          --gf-bg: #0a0f0d; --gf-surface: #121a16; --gf-border: #22302a; --gf-green: #2ee59d;
+          --bs-body-bg: var(--gf-bg);
+          --bs-body-font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+        }
+        body { background: var(--gf-bg); }
+        .text-green { color: var(--gf-green) !important; }
+        .btn-green, .btn-green:hover { background: var(--gf-green); border-color: var(--gf-green); color: #04140d; font-weight: 700; }
+        .navbar { background: rgba(10,15,13,.92); border-bottom: 1px solid var(--gf-border); }
+        .navbar-brand { font-weight: 800; font-size: 1.35rem; }
+        .navbar-brand i, .navbar-brand span { color: var(--gf-green); }
+        .card-gf { background: var(--gf-surface); border: 1px solid var(--gf-border); border-radius: .9rem; }
+        .form-control { background: #0d1411; border-color: var(--gf-border); }
+        .form-control:focus { background: #0d1411; border-color: var(--gf-green); box-shadow: 0 0 0 .2rem rgba(46,229,157,.2); }
+        .btn-check:checked + .btn { border-color: var(--gf-green); color: var(--gf-green); }
+        .pay { border: 1px solid var(--gf-border); }
+    </style>
 </head>
 <body>
-<!-- MENU LATERAL (PC fixo / celular em offcanvas) -->
-<div class="gf-topbar-mobile d-flex align-items-center justify-content-between px-3 py-2 sticky-top">
-    <a class="gf-brand" href="index.html"><i class="bi bi-lightning-charge-fill"></i> GYM <span>FIT</span></a>
-    <button class="btn btn-outline-light-gf btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Abrir menu"><i class="bi bi-list fs-5"></i></button>
-</div>
-<aside class="offcanvas-lg offcanvas-start gf-sidebar p-lg-3" tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel">
-    <div class="offcanvas-header">
-        <span class="gf-brand" id="sidebarLabel"><i class="bi bi-lightning-charge-fill"></i> GYM <span>FIT</span></span>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Fechar"></button>
+
+<nav class="navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/home}"><i class="bi bi-lightning-charge-fill"></i> GYM <span>FIT</span></a>
+        <a class="btn btn-outline-secondary btn-sm" th:href="@{/home#produtos}"><i class="bi bi-arrow-left"></i> Loja</a>
     </div>
-    <div class="offcanvas-body d-flex flex-column p-3 p-lg-0 h-100">
-        <a class="gf-brand d-none d-lg-block mb-4 px-2" href="index.html"><i class="bi bi-lightning-charge-fill"></i> GYM <span>FIT</span></a>
-        <nav class="nav flex-column gap-1 gf-nav" aria-label="Menu do aluno">
-            <a class="nav-link" href="index.html"><i class="bi bi-house-door"></i>Início</a>
-            <a class="nav-link" href="perfil.html#treinos" data-nav="treinos"><i class="bi bi-activity"></i>Meus Treinos</a>
-            <a class="nav-link" href="perfil.html#plano" data-nav="plano"><i class="bi bi-card-checklist"></i>Meu Plano</a>
-            <a class="nav-link" href="perfil.html#pedidos" data-nav="pedidos"><i class="bi bi-bag"></i>Pedidos</a>
-            <a class="nav-link" href="perfil.html#dados" data-nav="dados"><i class="bi bi-person"></i>Perfil</a>
-        </nav>
-        <nav class="nav flex-column mt-auto gf-nav pt-3">
-            <a class="nav-link" href="index.html" id="btnSair"><i class="bi bi-box-arrow-left"></i>Sair</a>
-        </nav>
+</nav>
+
+<main class="container py-4 py-lg-5">
+    <h1 class="h3 fw-bold mb-4">Finalizar pedido</h1>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div id="sucesso" class="card-gf p-5 text-center" th:if="${orderId}">
+        <i class="bi bi-check-circle-fill display-4 text-green"></i>
+        <h2 class="h4 mt-3" th:text="'Pedido #' + ${orderId} + ' realizado!'"></h2>
+        <p class="text-secondary">Ele fica pendente até a recepção confirmar o pagamento.</p>
+        <a class="btn btn-green mx-auto" th:href="@{/home}">Voltar ao início</a>
     </div>
-</aside>
 
-<main class="gf-main">
-<div class="container-xl py-4 py-lg-5 px-3 px-lg-5">
+    <div th:unless="${orderId}">
+        <div id="vazio" class="card-gf p-5 text-center d-none">
+            <p class="text-secondary">Seu carrinho está vazio.</p>
+            <a class="btn btn-green" th:href="@{/home#produtos}">Ver produtos</a>
+        </div>
 
-<h1 class="h3 fw-bold mb-4">Finalizar Pedido</h1>
-
-<div class="gf-steps mb-4" id="steps" aria-label="Etapas do pedido">
-    <div class="gf-step active" data-step="1"><span class="dot">1</span>Endereço</div>
-    <div class="gf-step-line"></div>
-    <div class="gf-step" data-step="2"><span class="dot">2</span>Pagamento</div>
-    <div class="gf-step-line"></div>
-    <div class="gf-step" data-step="3"><span class="dot">3</span>Confirmação</div>
-</div>
-
-<div id="carrinhoVazio" class="card-gf p-5 text-center d-none">
-    <i class="bi bi-bag-x display-5 text-secondary"></i>
-    <h5 class="mt-3">Seu carrinho está vazio</h5>
-    <p class="text-secondary">Adicione produtos na loja para finalizar um pedido.</p>
-    <a href="index.html#produtos" class="btn btn-green mx-auto">Ver produtos</a>
-</div>
-
-<div class="row g-4" id="checkoutRow">
-    <div class="col-lg-8">
-        <form id="formPedido" class="card-gf p-4" novalidate>
-
-            <!-- Etapa 1 -->
-            <section data-pane="1">
-                <h2 class="h5 mb-3">Endereço</h2>
-                <div class="row g-3">
-                    <div class="col-md-4"><label class="form-label" for="eCep">CEP</label><input class="form-control" id="eCep" inputmode="numeric" maxlength="9" placeholder="00000-000" required pattern="\d{5}-?\d{3}"><div class="invalid-feedback">Informe um CEP válido.</div></div>
-                    <div class="col-md-8"><label class="form-label" for="eRua">Rua</label><input class="form-control" id="eRua" required><div class="invalid-feedback">Informe a rua.</div></div>
-                    <div class="col-md-3"><label class="form-label" for="eNumero">Número</label><input class="form-control" id="eNumero" required><div class="invalid-feedback">Informe o número.</div></div>
-                    <div class="col-md-9"><label class="form-label" for="eBairro">Bairro</label><input class="form-control" id="eBairro" required><div class="invalid-feedback">Informe o bairro.</div></div>
-                    <div class="col-md-8"><label class="form-label" for="eCidade">Cidade</label><input class="form-control" id="eCidade" required><div class="invalid-feedback">Informe a cidade.</div></div>
-                    <div class="col-md-4"><label class="form-label" for="eUf">Estado</label><input class="form-control" id="eUf" maxlength="2" placeholder="UF" required pattern="[A-Za-z]{2}"><div class="invalid-feedback">Use a sigla (ex.: SP).</div></div>
+        <form id="formPedido" class="row g-4" th:action="@{/api/user/finalizar/pedido}" method="post">
+            <input type="hidden" name="cart" id="cart">
+            <input type="hidden" name="address" id="address">
+            <input type="hidden" name="coupon" id="couponCode">
+            <div class="col-lg-8">
+                <div class="card-gf p-4 mb-4">
+                    <h2 class="h5 mb-3">Endereço</h2>
+                    <div class="row g-3">
+                        <div class="col-md-4"><input class="form-control end" placeholder="CEP" pattern="\d{5}-?\d{3}" required></div>
+                        <div class="col-md-8"><input class="form-control end" placeholder="Rua" required></div>
+                        <div class="col-md-3"><input class="form-control end" placeholder="Número" required></div>
+                        <div class="col-md-4"><input class="form-control end" placeholder="Bairro" required></div>
+                        <div class="col-md-3"><input class="form-control end" placeholder="Cidade" required></div>
+                        <div class="col-md-2"><input class="form-control end" placeholder="UF" maxlength="2" required></div>
+                    </div>
                 </div>
-            </section>
-
-            <!-- Etapa 2 -->
-            <section data-pane="2" class="d-none">
-                <h2 class="h5 mb-3">Forma de pagamento</h2>
-                <div class="d-grid gap-2" role="radiogroup" aria-label="Forma de pagamento">
-                    <label class="pay-option"><input class="form-check-input mt-0" type="radio" name="pagamento" value="PIX (simulado)" checked><i class="bi bi-qr-code fs-5 text-green"></i><span>PIX (simulado)</span></label>
-                    <label class="pay-option"><input class="form-check-input mt-0" type="radio" name="pagamento" value="Dinheiro na recepção"><i class="bi bi-cash-coin fs-5 text-green"></i><span>Dinheiro na recepção</span></label>
-                    <label class="pay-option"><input class="form-check-input mt-0" type="radio" name="pagamento" value="Cartão na recepção"><i class="bi bi-credit-card fs-5 text-green"></i><span>Cartão na recepção</span></label>
+                <div class="card-gf p-4">
+                    <h2 class="h5 mb-3">Pagamento</h2>
+                    <div class="d-flex flex-wrap gap-2">
+                        <input type="radio" class="btn-check" name="paymentMethod" id="pix" value="PIX" checked>
+                        <label class="btn pay" for="pix"><i class="bi bi-qr-code me-1"></i>PIX (simulado)</label>
+                        <input type="radio" class="btn-check" name="paymentMethod" id="cash" value="CASH">
+                        <label class="btn pay" for="cash"><i class="bi bi-cash-coin me-1"></i>Dinheiro na recepção</label>
+                        <input type="radio" class="btn-check" name="paymentMethod" id="card" value="CARD">
+                        <label class="btn pay" for="card"><i class="bi bi-credit-card me-1"></i>Cartão na recepção</label>
+                    </div>
                 </div>
-                <p class="text-secondary small mt-3 mb-0">Nenhum pagamento é processado aqui. O pedido fica como <strong>Pendente</strong> até a recepção confirmar o recebimento.</p>
-            </section>
-
-            <!-- Etapa 3 -->
-            <section data-pane="3" class="d-none">
-                <h2 class="h5 mb-3">Confirmação</h2>
-                <div class="mb-3"><div class="text-secondary small">Entrega</div><div id="cEndereco"></div></div>
-                <div class="mb-3"><div class="text-secondary small">Pagamento</div><div id="cPagamento"></div></div>
-                <div class="text-secondary small">Itens</div>
-                <ul class="list-unstyled mb-0" id="cItens"></ul>
-            </section>
-
-            <div class="d-flex justify-content-between mt-4 pt-3 border-top border-secondary-subtle">
-                <button type="button" class="btn btn-outline-light-gf" id="btnVoltar">Voltar</button>
-                <button type="button" class="btn btn-green px-4" id="btnAvancar">Continuar</button>
-                <button type="submit" class="btn btn-green px-4 d-none" id="btnFinalizar">Finalizar Pedido</button>
+            </div>
+            <div class="col-lg-4">
+                <div class="card-gf p-4">
+                    <h2 class="h5 mb-3">Resumo</h2>
+                    <div id="itens"></div>
+                    <div class="input-group input-group-sm mb-1">
+                        <input class="form-control" id="coupon" placeholder="Cupom" maxlength="20">
+                        <button type="button" class="btn btn-outline-info" id="aplicarCupom">Aplicar</button>
+                    </div>
+                    <div class="small text-green mb-2" id="cupomMsg"></div>
+                    <div class="d-flex justify-content-between border-top border-secondary-subtle pt-3 mt-2">
+                        <strong>Total</strong><strong class="text-green" id="total"></strong>
+                    </div>
+                    <button class="btn btn-green w-100 mt-3" type="submit">Confirmar pedido</button>
+                </div>
             </div>
         </form>
     </div>
-
-    <aside class="col-lg-4">
-        <div class="card-gf p-4">
-            <h2 class="h6 mb-3">Resumo do pedido</h2>
-            <div id="resumoItens"></div>
-            <div class="d-flex justify-content-between border-top border-secondary-subtle pt-3 mt-2"><strong>Total</strong><strong class="text-green" id="resumoTotal">R$ 0,00</strong></div>
-        </div>
-    </aside>
-</div>
-
-<!-- Sucesso -->
-<div id="sucesso" class="card-gf p-5 text-center d-none">
-    <i class="bi bi-check-circle-fill display-4 text-green"></i>
-    <h2 class="h4 mt-3">Pedido realizado!</h2>
-    <p class="text-secondary mb-1">Pedido <strong id="sNumero"></strong> registrado com status <span class="badge text-bg-warning">Pendente</span>.</p>
-    <p class="text-secondary">O administrador confirma o pagamento e atualiza o status.</p>
-    <div class="d-flex gap-2 justify-content-center">
-        <a href="perfil.html#pedidos" class="btn btn-green">Ver meus pedidos</a>
-        <a href="index.html#produtos" class="btn btn-outline-light-gf">Continuar comprando</a>
-    </div>
-</div>
-
-</div>
 </main>
 
-<!-- TOAST -->
-<div class="toast-container position-fixed bottom-0 end-0 p-3">
-    <div id="toast" class="toast align-items-center text-bg-success border-0" role="status" aria-live="polite" aria-atomic="true">
-        <div class="d-flex"><div class="toast-body fw-semibold" id="toastMsg"></div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Fechar"></button></div>
-    </div>
-</div>
+<script th:inline="javascript">
+    const produtos = /*[[${products}]]*/ [];
+</script>
+<script th:inline="none">
+    if (document.getElementById('sucesso')) {
+      localStorage.removeItem('gf_carrinho');
+    } else {
+      let carrinho = {};
+      try { carrinho = JSON.parse(localStorage.getItem('gf_carrinho')) || {}; } catch { }
+      const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      const itens = produtos.filter(p => carrinho[p.id] > 0);
+      const form = document.getElementById('formPedido');
+      let cupom = null;
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-const $ = (s, el = document) => el.querySelector(s);
-const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const brl = v => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const toast = msg => { $('#toastMsg').textContent = msg; bootstrap.Toast.getOrCreateInstance($('#toast'), { delay: 3000 }).show(); };
-const load = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
-const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function setSidebarActive(key) { $$('.gf-nav [data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === key)); }
+      if (!itens.length) {
+        form.classList.add('d-none');
+        document.getElementById('vazio').classList.remove('d-none');
+      }
 
-setSidebarActive('pedidos');
+      // preço com a promoção do produto e, se houver, o desconto do cupom (só para mostrar)
+      function preco(p) {
+        const base = Math.round(p.price * (100 - (p.promoPercent || 0))) / 100;
+        const vale = cupom && (cupom.productId === 0 || cupom.productId === p.id);
+        return vale ? base * (100 - cupom.percent) / 100 : base;
+      }
 
-// Produtos (mesmo catálogo da página inicial). Em produção, virá do banco via Spring.
-const produtos = [
-  { id: 1, nome: 'Whey Protein 900g', preco: 129.90 }, { id: 2, nome: 'Creatina 300g', preco: 89.90 },
-  { id: 3, nome: 'Pré-treino 300g', preco: 99.90 },   { id: 4, nome: 'Camiseta Dry Fit', preco: 59.90 },
-  { id: 5, nome: 'Shorts de Treino', preco: 69.90 },  { id: 6, nome: 'Garrafa 1L', preco: 39.90 },
-  { id: 7, nome: 'Luvas de Treino', preco: 49.90 },   { id: 8, nome: 'Faixa Elástica', preco: 29.90 }
-];
-const carrinho = load('gf_carrinho', {});
-const itens = Object.entries(carrinho).filter(([, q]) => q > 0)
-  .map(([id, q]) => ({ ...produtos.find(p => p.id == id), qtd: q })).filter(i => i.nome);
-const total = itens.reduce((s, i) => s + i.preco * i.qtd, 0);
+      function desenhar() {
+        const lista = document.getElementById('itens');
+        lista.innerHTML = '';
+        let total = 0;
+        itens.forEach(p => {
+          const sub = preco(p) * carrinho[p.id];
+          total += sub;
+          const linha = document.createElement('div');
+          linha.className = 'd-flex justify-content-between small py-1';
+          const nome = document.createElement('span');
+          nome.textContent = carrinho[p.id] + '× ' + p.name;
+          const valor = document.createElement('span');
+          valor.textContent = brl(sub);
+          linha.append(nome, valor);
+          lista.append(linha);
+        });
+        document.getElementById('total').textContent = brl(total);
+      }
+      desenhar();
 
-if (!itens.length) { $('#checkoutRow').classList.add('d-none'); $('#steps').classList.add('d-none'); $('#carrinhoVazio').classList.remove('d-none'); }
+      async function aplicar() {
+        const code = document.getElementById('coupon').value.trim();
+        const msg = document.getElementById('cupomMsg');
+        cupom = null;
+        document.getElementById('couponCode').value = '';
+        msg.textContent = '';
+        if (code) {
+          const r = await fetch('/api/user/finalizar/pedido/coupon?code=' + encodeURIComponent(code));
+          const d = await r.json();
+          if (d.valid && itens.some(p => d.productId === 0 || d.productId === p.id)) {
+            cupom = { percent: d.percent, productId: d.productId };
+            document.getElementById('couponCode').value = code;
+            msg.textContent = 'Cupom aplicado: -' + d.percent + '%';
+          } else {
+            msg.textContent = 'Cupom inválido ou não vale para estes produtos.';
+          }
+        }
+        desenhar();
+      }
+      document.getElementById('aplicarCupom').addEventListener('click', aplicar);
+      document.getElementById('coupon').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); aplicar(); }
+      });
 
-$('#resumoItens').innerHTML = itens.map(i => `<div class="d-flex justify-content-between small py-1"><span>${i.qtd}× ${esc(i.nome)}</span><span>${brl(i.preco * i.qtd)}</span></div>`).join('');
-$('#resumoTotal').textContent = brl(total);
-
-let etapa = 1;
-const form = $('#formPedido');
-function mostrarEtapa(n) {
-  etapa = n;
-  $$('[data-pane]').forEach(p => p.classList.toggle('d-none', p.dataset.pane != n));
-  $$('.gf-step').forEach(s => { const i = +s.dataset.step; s.classList.toggle('active', i === n); s.classList.toggle('done', i < n); s.querySelector('.dot').innerHTML = i < n ? '<i class="bi bi-check-lg"></i>' : i; });
-  $('#btnVoltar').classList.toggle('invisible', n === 1);
-  $('#btnAvancar').classList.toggle('d-none', n === 3);
-  $('#btnFinalizar').classList.toggle('d-none', n !== 3);
-  if (n === 3) {
-    $('#cEndereco').textContent = `${$('#eRua').value}, ${$('#eNumero').value} – ${$('#eBairro').value}, ${$('#eCidade').value}/${$('#eUf').value.toUpperCase()} – CEP ${$('#eCep').value}`;
-    $('#cPagamento').textContent = form.pagamento.value;
-    $('#cItens').innerHTML = itens.map(i => `<li class="d-flex justify-content-between py-1"><span>${i.qtd}× ${esc(i.nome)}</span><span>${brl(i.preco * i.qtd)}</span></li>`).join('') + `<li class="d-flex justify-content-between pt-2 mt-2 border-top border-secondary-subtle"><strong>Total</strong><strong class="text-green">${brl(total)}</strong></li>`;
-  }
-}
-$('#btnAvancar').addEventListener('click', () => {
-  if (etapa === 1) { form.classList.add('was-validated'); if (!form.checkValidity()) return; }
-  mostrarEtapa(etapa + 1);
-});
-$('#btnVoltar').addEventListener('click', () => mostrarEtapa(etapa - 1));
-$('#eCep').addEventListener('input', e => { const v = e.target.value.replace(/\D/g, '').slice(0, 8); e.target.value = v.length > 5 ? v.slice(0, 5) + '-' + v.slice(5) : v; });
-
-form.addEventListener('submit', e => {
-  e.preventDefault();
-  const pedidos = load('gf_pedidos', []);
-  const numero = '#' + String(1000 + pedidos.length + 1);
-  pedidos.unshift({ numero, data: new Date().toLocaleDateString('pt-BR'), total, pagamento: form.pagamento.value, status: 'Pendente',
-    itens: itens.map(i => `${i.qtd}× ${i.nome}`) });
-  save('gf_pedidos', pedidos);
-  localStorage.removeItem('gf_carrinho');
-  $('#sNumero').textContent = numero;
-  $('#checkoutRow').classList.add('d-none'); $('#steps').classList.add('d-none'); $('#sucesso').classList.remove('d-none');
-});
-
+      form.addEventListener('submit', () => {
+        document.getElementById('cart').value = itens.map(p => p.id + ':' + carrinho[p.id]).join(',');
+        document.getElementById('address').value = [...document.querySelectorAll('.end')].map(i => i.value.trim()).join(', ');
+      });
+    }
 </script>
 </body>
 </html>

@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import com.ifrn.academia.entities.Goal;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,6 +29,13 @@ public class UserModel {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private RoleUser role = RoleUser.STUDENT;
+
+    @Column(updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
+
+    private String photoPath;
+
+    public LocalDateTime getCreatedAt() { return createdAt; }
 
     public RoleUser getRole() {
         return role;
@@ -109,5 +117,17 @@ public class UserModel {
 
     public void setSubscriptions(List<SubscriptionModel> subscriptions) {
         this.subscriptions = subscriptions;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public String getPhotoPath() {
+        return photoPath;
+    }
+
+    public void setPhotoPath(String photoPath) {
+        this.photoPath = photoPath;
     }
 }

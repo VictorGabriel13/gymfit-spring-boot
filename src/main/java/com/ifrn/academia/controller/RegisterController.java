@@ -4,9 +4,11 @@ import com.ifrn.academia.Models.PlanModel;
 import com.ifrn.academia.Repositories.PlanRepository;
 import com.ifrn.academia.Service.UserService;
 import com.ifrn.academia.dto.RegisterRequest;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -33,7 +35,14 @@ public class RegisterController {
     }
 
     @PostMapping("/register")
-    public String register(@ModelAttribute("form") RegisterRequest form, Model model) {
+    public String register(@Valid @ModelAttribute("form") RegisterRequest form,
+                           BindingResult result,
+                           Model model) {
+        if (result.hasErrors()) {
+            var erro = result.getFieldErrors().get(0);
+            model.addAttribute("error", erro.isBindingFailure() ? "Confira os dados." : erro.getDefaultMessage());
+            return "cadastro";
+        }
         try {
             userService.register(form);
         } catch (IllegalArgumentException e) {

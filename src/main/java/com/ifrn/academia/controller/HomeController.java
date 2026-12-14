@@ -1,8 +1,11 @@
 package com.ifrn.academia.controller;
 
 import com.ifrn.academia.Models.PlanModel;
+import com.ifrn.academia.Models.ProductModel;
+import com.ifrn.academia.Models.TrainerModel;
 import com.ifrn.academia.Repositories.PlanRepository;
-import com.ifrn.academia.Service.UserService;
+import com.ifrn.academia.Repositories.ProductRepository;
+import com.ifrn.academia.Repositories.TrainerRepository;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,8 +17,13 @@ import java.util.List;
 public class HomeController {
 
     private final PlanRepository planRepository;
-    public HomeController(PlanRepository planRepository) {
+    private final ProductRepository productRepository;
+    private final TrainerRepository trainerRepository;
+
+    public HomeController(PlanRepository planRepository,ProductRepository productRepository, TrainerRepository trainerRepository) {
         this.planRepository = planRepository;
+        this.productRepository = productRepository;
+        this.trainerRepository = trainerRepository;
     }
 
     @GetMapping("/")
@@ -27,18 +35,19 @@ public class HomeController {
     public String homeController() {
         return "home";
     }
-    @GetMapping("/user/profile")
-    public String profile() {
-        return "profile";
-    }
-
-    @GetMapping("/user/finalizar/pedido")
-    public String finalizar() {
-        return "finalizar-pedido";
-    }
-
     @ModelAttribute("plans")
     public List<PlanModel> plans() {
         return planRepository.findAll(Sort.by("price"));
     }
+
+    @ModelAttribute("products")
+    public List<ProductModel> products() {
+        return productRepository.findByActiveTrueOrderById();
+    }
+
+    @ModelAttribute("trainers")
+    public List<TrainerModel> trainers() {
+        return trainerRepository.findAll();
+    }
+
 }

@@ -4,6 +4,7 @@ import com.ifrn.academia.entities.ProductType;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 @Entity
 public class ProductModel {
@@ -28,6 +29,24 @@ public class ProductModel {
     private ProductType type;
 
     private Boolean active = true;
+
+    private Integer promoPercent;
+
+    private String imagePath;
+
+    public String getImagePath() { return imagePath; }
+    public void setImagePath(String imagePath) { this.imagePath = imagePath; }
+
+    public Integer getPromoPercent() { return promoPercent; }
+    public void setPromoPercent(Integer promoPercent) { this.promoPercent = promoPercent; }
+
+    // preço já com a promoção, calculado sempre no servidor
+    @Transient
+    public BigDecimal getFinalPrice() {
+        if (promoPercent == null || promoPercent <= 0) return price;
+        return price.multiply(BigDecimal.valueOf(100 - promoPercent))
+                .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+    }
 
     public Long getId() {
         return id;
