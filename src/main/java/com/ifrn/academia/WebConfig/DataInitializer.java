@@ -26,14 +26,14 @@ public class DataInitializer implements CommandLineRunner {
     private final PasswordEncoder encoder;
     private final String adminPassword;
 
-    @Value("${app.trainer.rafael.password}")
-    private String rafaelPassword;
+    @Value("${app.trainer.natanael.password}")
+    private String natanaelPassword;
 
-    @Value("${app.trainer.camila.password}")
-    private String camilaPassword;
+    @Value("${app.trainer.sara.password}")
+    private String saraPassword;
 
-    @Value("${app.trainer.thiago.password}")
-    private String thiagoPassword;
+    @Value("${app.trainer.lenilson.password}")
+    private String lenilsonPassword;
 
     public DataInitializer(PlanRepository plans, UserRepository users, ProductRepository products, ExerciseRepository exercises,
                            TrainerRepository trainers, PasswordEncoder encoder,
@@ -79,9 +79,14 @@ public class DataInitializer implements CommandLineRunner {
             saveProduct("Faixa Elástica", "29.90", ProductType.ACCESSORY);
         }
 
-        saveTrainer("Rafael Moura", "rafael@gymfit.com", "00000000001", "Hipertrofia e força", 8, rafaelPassword);
-        saveTrainer("Camila Lopes", "camila@gymfit.com", "00000000002", "Emagrecimento e funcional", 6, camilaPassword);
-        saveTrainer("Thiago Souza", "thiago@gymfit.com", "00000000003", "Reabilitação e mobilidade", 10, thiagoPassword);
+        // troca os personais antigos sem perder treinos e aulas (só age na primeira vez)
+        updateTrainer("rafael@gymfit.com", "Natanael Barbosa", "natanael.barbosa@gmail.com", natanaelPassword);
+        updateTrainer("camila@gymfit.com", "Sara Forte", "sara.forte@gmail.com", saraPassword);
+        updateTrainer("thiago@gymfit.com", "Lenilson Barbosa", "lenilson.barbosa@gmail.com", lenilsonPassword);
+
+        saveTrainer("Natanael Barbosa", "natanael.barbosa@gmail.com", "00000000001", "Hipertrofia e força", 8, natanaelPassword);
+        saveTrainer("Sara Forte", "sara.forte@gmail.com", "00000000002", "Emagrecimento e funcional", 6, saraPassword);
+        saveTrainer("Lenilson Barbosa", "lenilson.barbosa@gmail.com", "00000000003", "Reabilitação e mobilidade", 10, lenilsonPassword);
 
         if (exercises.count() == 0) {
             for (String name : List.of("Supino reto", "Supino inclinado", "Tríceps na polia", "Puxada frontal",
@@ -92,6 +97,17 @@ public class DataInitializer implements CommandLineRunner {
                 exercises.save(exercise);
             }
         }
+    }
+
+    private void updateTrainer(String oldEmail, String name, String email, String password) {
+        if (users.existsByEmail(email)) return;
+
+        users.findByEmail(oldEmail).ifPresent(user -> {
+            user.setName(name);
+            user.setEmail(email);
+            user.setPassword(encoder.encode(password));
+            users.save(user);
+        });
     }
 
     private void savePlan(String name, String description, String price) {
