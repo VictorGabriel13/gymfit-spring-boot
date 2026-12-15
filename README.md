@@ -105,5 +105,5 @@ As fotos enviadas ficam na pasta `uploads/`, que não vai para o Git.
 
 - **Victor Gabriel** – [@VictorGabriel13](https://github.com/VictorGabriel13)
 - **Lenilson Barbosa** – [@joselenilson-ux](https://github.com/joselenilson-ux)
-- **Natanael Barbosa** – [@pzumak](https://github.com/pzumak)
+- **Natanael Barbosa** – [@natanaelribeiro-ship-it](https://github.com/natanaelribeiro-ship-it)
 - **Sara Forte** – [@sarasforte](https://github.com/sarasforte)
