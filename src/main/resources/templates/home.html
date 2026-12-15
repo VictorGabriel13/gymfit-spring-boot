@@ -280,24 +280,13 @@
 <section id="sobre" class="page-section">
     <div class="container">
         <div class="row g-5 align-items-center">
-            <div class="col-lg-6">
+            <div class="col-lg-8">
                 <h2 class="section-title">Sobre a Gym Fit</h2>
                 <p class="text-secondary">Somos uma academia feita para quem leva o treino a sério, sem perder o clima de comunidade. Equipamentos modernos, profissionais qualificados e planos que cabem na sua rotina.</p>
                 <div class="row text-center g-3 mt-2">
                     <div class="col-4"><div class="h2 text-green mb-0">+5 mil</div><small class="text-secondary">alunos ativos</small></div>
                     <div class="col-4"><div class="h2 text-green mb-0">30</div><small class="text-secondary">personais</small></div>
                     <div class="col-4"><div class="h2 text-green mb-0">12</div><small class="text-secondary">unidades</small></div>
-                </div>
-            </div>
-            <div class="col-lg-6">
-                <div class="card-gf p-4">
-                    <h5 class="mb-3">Agende uma visita grátis</h5>
-                    <form id="formVisita" novalidate>
-                        <div class="mb-3"><label class="form-label" for="vNome">Nome</label><input type="text" class="form-control" id="vNome" required><div class="invalid-feedback">Informe seu nome.</div></div>
-                        <div class="mb-3"><label class="form-label" for="vEmail">E-mail</label><input type="email" class="form-control" id="vEmail" required><div class="invalid-feedback">Informe um e-mail válido.</div></div>
-                        <div class="mb-3"><label class="form-label" for="vData">Data da visita</label><input type="date" class="form-control" id="vData" required><div class="invalid-feedback">Escolha uma data.</div></div>
-                        <button class="btn btn-green w-100" type="submit">Agendar visita</button>
-                    </form>
                 </div>
             </div>
         </div>
@@ -378,11 +367,6 @@
     const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     const toast = msg => { $('#toastMsg').textContent = msg; bootstrap.Toast.getOrCreateInstance($('#toast'), { delay: 3000 }).show(); };
     $('#ano').textContent = new Date().getFullYear();
-
-    function validar(form) {
-      form.classList.add('was-validated');
-      return form.checkValidity();
-    }
 
     // Planos
     $$('.btn-plano').forEach(b => b.addEventListener('click', () => {
@@ -477,15 +461,6 @@
       $('#aulaData').min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
       bootstrap.Modal.getOrCreateInstance($('#modalAula')).show();
     }));
-
-    // Visita
-    $('#vData').min = new Date().toISOString().split('T')[0];
-    $('#formVisita').addEventListener('submit', e => {
-      e.preventDefault();
-      if (!validar(e.target)) return;
-      toast('Visita agendada! Enviaremos a confirmação por e-mail.');
-      e.target.reset(); e.target.classList.remove('was-validated');
-    });
 
     // Link ativo no menu conforme rolagem
     const links = $$('.nav-link[href^="#"]');
