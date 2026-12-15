@@ -53,13 +53,13 @@ CREATE DATABASE gymfit;
 
 **4. Configure as variáveis de ambiente.** No IntelliJ, em *Run > Edit Configurations > Environment variables*:
 
-| Variável | Para que serve |
-|---|---|
-| `DB_PASSWORD` | Senha do MySQL |
-| `ADMIN_PASSWORD` | Senha do administrador inicial |
-| `RAFAEL_PASSWORD` | Senha do personal Rafael |
-| `CAMILA_PASSWORD` | Senha da personal Camila |
-| `THIAGO_PASSWORD` | Senha do personal Thiago |
+| Variável            | Para que serve                 |
+|---------------------|--------------------------------|
+| `DB_PASSWORD`       | Senha do MySQL                 |
+| `ADMIN_PASSWORD`    | Senha do administrador inicial |
+| `NATANAEL_PASSWORD` | Senha do personal Natanael     |
+| `SARA_PASSWORD`   | Senha da personal Sara         |
+| `LENILSON_PASSWORD`   | Senha do personal Lenilson     |
 
 **5. Execute** a aplicação pela IDE, ou pelo terminal com as variáveis definidas:
 
@@ -104,4 +104,6 @@ As fotos enviadas ficam na pasta `uploads/`, que não vai para o Git.
 ## 👨‍💻 Autores
 
 - **Victor Gabriel** – [@VictorGabriel13](https://github.com/VictorGabriel13)
-- **Lenilson**
+- **Lenilson Barbosa** – [@joselenilson-ux](https://github.com/joselenilson-ux)
+- **Natanael Barbosa** – [@pzumak](https://github.com/pzumak)
+- **Sara Forte** – [@sarasforte](https://github.com/sarasforte)
